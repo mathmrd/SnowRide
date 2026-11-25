@@ -1,0 +1,17 @@
+public abstract class Troncon {
+
+    protected String nom;
+    protected int id;
+    protected Sommet depart;
+    protected Sommet arriver;
+    protected boolean ouvert;
+
+    public Troncon(String nom, int id, Sommet depart, Sommet arriver){
+        this.nom = nom;
+        this.id = id;
+        this.depart = depart;
+        this.arriver = arriver;
+        this.ouvert = false;
+    }
+
+}

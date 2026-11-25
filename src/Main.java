@@ -5,7 +5,7 @@
  */
 public class Main {
 
-    /** Nom de la station : remplace "TITRE" par le nom de ta station. */
+    /** Nom dzszsdqzdqsdzqdqsdqzdqsdqzdqsde la station : remplace "TITRE" par le nom de ta station. */
     public static final String NOM_STATION = "SNOW RIDE";
 
     /**
