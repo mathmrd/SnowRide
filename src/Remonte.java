@@ -1,3 +1,7 @@
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+
 public class Remonte extends Troncon {
 
     private int capacite;
@@ -8,4 +12,11 @@ public class Remonte extends Troncon {
         this.capacite = capacite;
         this.type = type;
     }
+
+
+    @Override
+    public String toString() {
+        return "Remonte #" + getId() + " (" + getNom() + ") - type=" + type + ", capacite=" + capacite;
+    }
+
 }

@@ -1,4 +1,6 @@
-
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
 
 public class Piste extends Troncon{
 
@@ -11,5 +13,18 @@ public class Piste extends Troncon{
         this.couleur = couleur;
 
     }
+    public int getLongueur() {
+        return longueur;
+    }
+
+    public int getCouleur() {
+        return couleur;
+    }
+
+    @Override
+    public String toString() {
+        return "Piste #" + getId() + " (" + getNom() + ") - couleur=" + couleur + ", longueur=" + longueur + "m";
+    }
+
 
 }

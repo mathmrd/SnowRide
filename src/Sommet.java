@@ -11,4 +11,9 @@ public class Sommet {
         this.id = id;
         this.nom = nom;
     }
+
+    @Override
+    public String toString() {
+        return "Sommet #" + id + " : " + nom;
+    }
 }

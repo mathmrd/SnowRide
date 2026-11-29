@@ -18,7 +18,7 @@ Auron
 16;Sommet_16
 17;Haut_las_donnas
 18;Sommet_18
-22
+24
 1;2;1;Nabine;3;100
 2;3;2;Nabine;3;100
 3;4;3;Nabine;3;100
@@ -47,4 +47,4 @@ Auron
 3;2;27;Eterlou;2;1
 1;17;28;Las_donnas;0;16
 14;15;29;Les_abris;1;5
-5;6;30;Blainon;4
+5;6;30;Blainon;1;4

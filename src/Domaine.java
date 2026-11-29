@@ -5,7 +5,7 @@ import java.util.*;
 public class Domaine {
     private String nomStation;
     private HashMap<Integer, Sommet> l_sommets;
-    private List<Troncon> l_troncons; // contient les piste et les remonte
+    private List<Troncon> l_troncons; // contient les pistes et les remontées
 
     public Domaine(String ficName) throws IOException {
         l_sommets = new HashMap<>();
@@ -15,29 +15,29 @@ public class Domaine {
         Scanner scanner = new Scanner(fichier);
 
         // nom de la station
-        this.nomStation = scanner.nextLine();
+        this.nomStation = scanner.nextLine().trim();
 
         // lecture des sommets
-        int nbSommets = Integer.parseInt(scanner.nextLine());
+        int nbSommets = Integer.parseInt(scanner.nextLine().trim());
         for (int i = 0; i < nbSommets; i++) {
             String[] parties = scanner.nextLine().split(";");
-            int idSommet = Integer.parseInt(parties[0]);
-            String nomSommet = parties[1];
+            int idSommet = Integer.parseInt(parties[0].trim());
+            String nomSommet = parties[1].trim();
 
             Sommet s = new Sommet(idSommet, nomSommet);
             l_sommets.put(idSommet, s);
         }
 
-        // lecture des piste
-        int nbPistes = Integer.parseInt(scanner.nextLine());
+        // lecture des pistes
+        int nbPistes = Integer.parseInt(scanner.nextLine().trim());
         for (int i = 0; i < nbPistes; i++) {
             String[] parties = scanner.nextLine().split(";");
-            int idDep = Integer.parseInt(parties[0]);
-            int idArr = Integer.parseInt(parties[1]);
-            int idTroncon = Integer.parseInt(parties[2]);
-            String nomPiste = parties[3];
-            int couleur = Integer.parseInt(parties[4]);
-            int longueur = Integer.parseInt(parties[5]);
+            int idDep = Integer.parseInt(parties[0].trim());
+            int idArr = Integer.parseInt(parties[1].trim());
+            int idTroncon = Integer.parseInt(parties[2].trim());
+            String nomPiste = parties[3].trim();
+            int couleur = Integer.parseInt(parties[4].trim());
+            int longueur = Integer.parseInt(parties[5].trim());
 
             Sommet depart = l_sommets.get(idDep);
             Sommet arriver = l_sommets.get(idArr);
@@ -46,16 +46,16 @@ public class Domaine {
             l_troncons.add(p);
         }
 
-        // lecture des remontee
-        int nbRemontees = Integer.parseInt(scanner.nextLine());
+        // lecture des remontées
+        int nbRemontees = Integer.parseInt(scanner.nextLine().trim());
         for (int i = 0; i < nbRemontees; i++) {
             String[] parties = scanner.nextLine().split(";");
-            int idDep = Integer.parseInt(parties[0]);
-            int idArr = Integer.parseInt(parties[1]);
-            int idTroncon = Integer.parseInt(parties[2]);
-            String nomRemonte = parties[3];
-            int type = Integer.parseInt(parties[4]);
-            int capacite = Integer.parseInt(parties[5]);
+            int idDep = Integer.parseInt(parties[0].trim());
+            int idArr = Integer.parseInt(parties[1].trim());
+            int idTroncon = Integer.parseInt(parties[2].trim());
+            String nomRemonte = parties[3].trim();
+            int type = Integer.parseInt(parties[4].trim());
+            int capacite = Integer.parseInt(parties[5].trim());
 
             Sommet depart = l_sommets.get(idDep);
             Sommet arriver = l_sommets.get(idArr);
@@ -65,5 +65,33 @@ public class Domaine {
         }
 
         scanner.close();
+    }
+
+    public String getNomStation() {
+        return nomStation;
+    }
+
+    public HashMap<Integer, Sommet> getSommets() {
+        return l_sommets;
+    }
+
+    public List<Piste> getPistes() {
+        List<Piste> pistes = new ArrayList<>();
+        for (Troncon t : l_troncons) {
+            if (t instanceof Piste) {
+                pistes.add((Piste) t);
+            }
+        }
+        return pistes;
+    }
+
+    public List<Remonte> getRemontees() {
+        List<Remonte> remontees = new ArrayList<>();
+        for (Troncon t : l_troncons) {
+            if (t instanceof Remonte) {
+                remontees.add((Remonte) t);
+            }
+        }
+        return remontees;
     }
 }

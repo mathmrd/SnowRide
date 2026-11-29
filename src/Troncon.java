@@ -14,4 +14,13 @@ public abstract class Troncon {
         this.ouvert = false;
     }
 
+    public int getId() {
+        return id;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+
 }
