@@ -152,27 +152,21 @@ public class Console {
      */
     public static String lireMotDePasse(String invite) {
         if (!Ecran.estUnTerminal()) return lire(invite);
-        Clavier.modeBrut(true);             // plus d'écho : on gère l'affichage nous-mêmes
         invite(invite);
         StringBuilder mdp = new StringBuilder();
-        try {
-            int c;
-            while ((c = System.in.read()) != -1 && c != '\n' && c != '\r') {
-                if (c == 127 || c == 8) {                 // retour arrière
-                    if (mdp.length() > 0) {
-                        mdp.setLength(mdp.length() - 1);
-                        System.out.print("\b \b");
-                    }
-                } else if (c == 27) {                     // flèche : on l'ignore
-                    if (System.in.read() == '[') System.in.read();
-                } else if (c >= ' ') {
-                    mdp.append((char) c);
-                    System.out.print('*');
+        while (true) {
+            Clavier.Touche t = Clavier.lire();         // touche par touche, sans écho
+            if (t == Clavier.Touche.ENTREE || t == Clavier.Touche.FIN) break;
+            if (t == Clavier.Touche.RETOUR) {
+                if (mdp.length() > 0) {
+                    mdp.setLength(mdp.length() - 1);
+                    System.out.print("\b \b");
                 }
-                System.out.flush();
+            } else if (Clavier.caractere >= ' ') {     // une lettre ou un chiffre (pas une flèche)
+                mdp.append(Clavier.caractere);
+                System.out.print('*');
             }
-        } catch (IOException e) {
-            // fin de la saisie
+            System.out.flush();
         }
         Clavier.modeBrut(false);
         return mdp.toString();

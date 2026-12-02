@@ -7,14 +7,16 @@ import java.io.InputStream;
  * Dans un vrai terminal, on passe en mode "brut" avec stty : chaque touche
  * arrive immédiatement, sans attendre Entrée, et n'est pas affichée.
  *
+ * Sous Windows, les touches arrivent par le script PowerShell de ConsoleWindows.
+ *
  * La console d'IntelliJ ne transmet pas les flèches au programme : on y lit
  * donc une ligne à la fois ("z" = haut, "s" = bas, Entrée seule = valider).
  */
 public class Clavier {
 
-    public enum Touche { HAUT, BAS, ENTREE, AUTRE, FIN }
+    public enum Touche { HAUT, BAS, ENTREE, RETOUR, AUTRE, FIN }
 
-    /** Dernier caractère tapé (pour les touches AUTRE, ex. 'A', 'S', '1'). */
+    /** Dernier caractère tapé (ex. 'A', '1', 'z'), 0 pour une flèche, Entrée... */
     public static char caractere;
 
     private static final InputStream ENTREE = System.in;
@@ -29,7 +31,7 @@ public class Clavier {
 
     /** Active ou désactive le mode brut du terminal (Console.lire le désactive). */
     public static void modeBrut(boolean actif) {
-        if (actif == brut || !Ecran.estUnTerminal()) return;
+        if (actif == brut || ConsoleWindows.estWindows() || !Ecran.estUnTerminal()) return;
         brut = actif;
         String reglage = actif ? "-icanon -echo min 1" : "icanon echo";
         try {
@@ -42,7 +44,9 @@ public class Clavier {
 
     /** Attend une touche et la renvoie. */
     public static Touche lire() {
+        caractere = 0;
         if (!Ecran.estUnTerminal()) return lireLigne();
+        if (ConsoleWindows.estWindows()) return lireWindows();
         modeBrut(true);      // reste actif jusqu'à la prochaine saisie de texte
         try {
             return lireBrut();
@@ -56,6 +60,7 @@ public class Clavier {
         int c = ENTREE.read();
         if (c == -1) return Touche.FIN;
         if (c == '\n' || c == '\r') return Touche.ENTREE;
+        if (c == 127 || c == 8) return Touche.RETOUR;
         if (c == 27) {                       // début d'une séquence (flèche)
             int c2 = ENTREE.read();
             if (c2 == '[' || c2 == 'O') {
@@ -68,6 +73,27 @@ public class Clavier {
         caractere = (char) c;
         if (c == 'z') return Touche.HAUT;
         if (c == 's') return Touche.BAS;
+        return Touche.AUTRE;
+    }
+
+    /** Console Windows : la touche envoyée par le script PowerShell. */
+    private static Touche lireWindows() {
+        String t = ConsoleWindows.touche();
+        if (t == null) return Touche.FIN;
+        switch (t) {
+            case "HAUT":   return Touche.HAUT;
+            case "BAS":    return Touche.BAS;
+            case "ENTREE": return Touche.ENTREE;
+            case "RETOUR": return Touche.RETOUR;
+        }
+        try {
+            caractere = (char) Integer.parseInt(t.substring(4));     // "CAR 65" -> 'A'
+        } catch (Exception e) {
+            return Touche.AUTRE;
+        }
+        if (caractere == 'z') return Touche.HAUT;
+        if (caractere == 's') return Touche.BAS;
+        if (caractere == 3) return Touche.FIN;                       // Ctrl+C
         return Touche.AUTRE;
     }
 

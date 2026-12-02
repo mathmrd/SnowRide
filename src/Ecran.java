@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
  * Dans l'ordre :
  *   1. valeurs forcées dans Main (LARGEUR_ECRAN / HAUTEUR_ECRAN différentes de 0) ;
  *   2. un vrai terminal (Terminal du Mac, Linux) : taille exacte via "stty size" ;
+ *      sous Windows : taille exacte donnée par PowerShell (voir ConsoleWindows) ;
  *   3. variables d'environnement COLUMNS / LINES ;
  *   4. console d'IntelliJ : estimation à partir de la taille de l'écran et de la
  *      police de la console (lue dans les réglages d'IntelliJ), en supposant que la
@@ -30,7 +31,7 @@ public class Ecran {
         if (Main.LARGEUR_ECRAN > 0 && Main.HAUTEUR_ECRAN > 0) {
             return new int[]{Main.LARGEUR_ECRAN, Main.HAUTEUR_ECRAN};
         }
-        int[] t = tailleTerminal();
+        int[] t = ConsoleWindows.estWindows() ? ConsoleWindows.taille() : tailleTerminal();
         if (t == null) t = tailleEnvironnement();
         if (t == null) t = tailleIntelliJ();
         if (t == null) t = new int[]{120, 30};
@@ -39,7 +40,9 @@ public class Ecran {
 
     /** true si le programme tourne dans un vrai terminal (qui sait s'effacer). */
     public static boolean estUnTerminal() {
-        if (terminal == null) terminal = tailleTerminal() != null;
+        if (terminal == null) {
+            terminal = ConsoleWindows.estWindows() ? ConsoleWindows.actif() : tailleTerminal() != null;
+        }
         return terminal;
     }
 
