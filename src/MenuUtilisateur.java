@@ -1,3 +1,7 @@
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+
 /**
  * Menu principal : celui des usagers de la station (borne interactive).
  *
@@ -10,6 +14,16 @@
  * les messages s'affichent sur la ligne juste au-dessus de la saisie.
  */
 public class MenuUtilisateur {
+
+
+    Domaine domaine;
+
+    public MenuUtilisateur(Domaine domaine) {
+        this.domaine = domaine;
+    }
+
+
+
 
     private static final String MDP_ADMIN = "1234";
 
@@ -35,10 +49,18 @@ public class MenuUtilisateur {
             int choix = -1;                  // l'option validée, -1 = aucune
             switch (touche) {
                 case HAUT:
-                    selection = (selection + OPTIONS.length - 1) % OPTIONS.length;
+                    if (selection == 0) {
+                        selection = OPTIONS.length - 1;
+                    } else {
+                        selection = selection - 1;
+                    }
                     break;
                 case BAS:
-                    selection = (selection + 1) % OPTIONS.length;
+                    if (selection == OPTIONS.length - 1) {
+                        selection = 0;
+                    } else {
+                        selection = selection + 1;
+                    }
                     break;
                 case ENTREE:
                     choix = selection;
@@ -59,10 +81,11 @@ public class MenuUtilisateur {
             }
 
             if (choix == UTILISATEUR) {
-                message = Console.info("Espace utilisateur : a venir...");
+                new EspaceUtilisateur(domaine).lancer();
+                message = Console.info("Retour au menu principal");
             } else if (choix == ADMIN) {
                 if (verifierMotDePasse(MDP_ADMIN, "Acces administrateur")) {
-                    new MenuAdministrateur().lancer();
+                    new MenuAdministrateur(domaine).lancer();
                     message = Console.info("Retour au menu principal");
                 } else {
                     message = Console.erreur("Mot de passe incorrect - acces refuse");

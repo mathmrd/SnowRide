@@ -85,6 +85,11 @@ public class Domaine {
         return pistes;
     }
 
+    /** Toutes les pistes et remontées ensemble. */
+    public List<Troncon> getTroncons() {
+        return l_troncons;
+    }
+
     public List<Remonte> getRemontees() {
         List<Remonte> remontees = new ArrayList<>();
         for (Troncon t : l_troncons) {

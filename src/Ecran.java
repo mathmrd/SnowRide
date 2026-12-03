@@ -33,6 +33,7 @@ public class Ecran {
         }
         int[] t = ConsoleWindows.estWindows() ? ConsoleWindows.taille() : tailleTerminal();
         if (t == null) t = tailleEnvironnement();
+        if (t == null) t = tailleWindows();
         if (t == null) t = tailleIntelliJ();
         if (t == null) t = new int[]{120, 30};
         return t;
@@ -76,6 +77,29 @@ public class Ecran {
             if (c > 0 && l > 0) return new int[]{c, l};
         } catch (Exception e) {
             // variables absentes
+        }
+        return null;
+    }
+
+    /** Terminal Windows (PowerShell, cmd, Windows Terminal) : taille réelle de la fenêtre. */
+    private static int[] tailleWindows() {
+        try {
+            if (!System.getProperty("os.name").toLowerCase().contains("win")) return null;
+            java.io.Console c = System.console();
+            if (c == null || !c.isTerminal()) return null;   // console IntelliJ : on ne passe pas ici
+            Process p = new ProcessBuilder("powershell", "-NoProfile", "-Command",
+                    "$s=$Host.UI.RawUI.WindowSize; \"$($s.Width) $($s.Height)\"")
+                    .redirectError(ProcessBuilder.Redirect.DISCARD).start();
+            String sortie = new String(p.getInputStream().readAllBytes()).trim();
+            p.waitFor();
+            String[] m = sortie.split("\\s+");
+            if (m.length == 2) {
+                int colonnes = Integer.parseInt(m[0]);
+                int lignes = Integer.parseInt(m[1]);
+                if (lignes > 0 && colonnes > 0) return new int[]{colonnes, lignes};
+            }
+        } catch (Throwable e) {
+            // pas de terminal Windows
         }
         return null;
     }

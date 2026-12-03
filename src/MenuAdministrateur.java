@@ -1,13 +1,205 @@
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+
+
 /**
  * Menu des gestionnaires du domaine skiable (accès protégé par mot de passe).
  * "Quitter" ramène au menu utilisateur.
  */
 public class MenuAdministrateur {
 
+    Domaine domaine;
+
+    public MenuAdministrateur(Domaine domaine){
+        this.domaine = domaine;
+    }
+
+    //affichage pour l'ouverture et fermeture des pistes
+
+    public void gerer_piste() {
+        List<Piste> pistes = domaine.getPistes();
+        int nb = pistes.size();
+        int sel = 0;
+        String message = "";
+        boolean continuer = true;
+
+        while (continuer) {
+            afficher_piste(pistes, sel, message);
+            message = "";
+
+            Clavier.Touche touche = Clavier.lire();
+
+            if (touche == Clavier.Touche.HAUT && sel > 0) {
+                sel = sel - 1;
+            }
+            if (touche == Clavier.Touche.BAS && sel < nb) {
+                sel = sel + 1;
+            }
+            if (touche == Clavier.Touche.ENTREE) {
+                if (sel == nb) {                       // ligne a changer pour vour le changement
+                    continuer = false;
+                } else {
+                    Piste p = pistes.get(sel);
+                    List<Troncon> avant = Accessibilite.inutilisables(domaine);   // avant le changement
+                    p.change_ouvert();
+                    List<Troncon> apres = Accessibilite.inutilisables(domaine);   // après le changement
+                    message = message_changement("Piste", p, avant, apres);
+                }
+            }
+            if (Clavier.caractere == '0' || touche == Clavier.Touche.FIN) {
+                continuer = false;
+            }
+        }
+    }
+
+    private void afficher_piste(List<Piste> pistes, int sel, String message) {
+        Console.effacer();
+
+        String tab = "\t\t\t\t\t\t\t";
+
+        for (int i = 0; i < 6; i++) {
+            System.out.println();
+        }
+
+        System.out.println(tab + "=== OUVERTURE / FERMETURE DES PISTES ===");
+        System.out.println();
+
+        for (int i = 0; i < pistes.size(); i++) {
+            Piste p = pistes.get(i);
+            String curseur = (i == sel) ? ">" : " ";
+
+            String etat = p.is_ouvert()
+                    ? Console.c(Console.VERT, "(ouverte)")
+                    : Console.c(Console.ROUGE, "(fermee)");
+
+            System.out.printf(tab + " %s %2d | %s %s%n", curseur, i + 1, p.getNom(), etat);
+        }
+
+        if (sel == pistes.size()) {
+            System.out.println(tab + " > " + (pistes.size() + 1) + " | Quitter");
+        } else {
+            System.out.println(tab + "   " + (pistes.size() + 1) + " | Quitter");
+        }
+
+        System.out.println();
+        System.out.println(tab + message);
+    }
+//###################################################################################
+public void gerer_remonte() {
+    List<Remonte> remontes = domaine.getRemontees();
+    int nb = remontes.size();
+    int sel = 0;
+    String message = "";
+    boolean continuer = true;
+
+    while (continuer) {
+        afficher_remontee(remontes, sel, message);
+        message = "";
+
+        Clavier.Touche touche = Clavier.lire();
+
+        if (touche == Clavier.Touche.HAUT && sel > 0) {
+            sel = sel - 1;
+        }
+        if (touche == Clavier.Touche.BAS && sel < nb) {
+            sel = sel + 1;
+        }
+        if (touche == Clavier.Touche.ENTREE) {
+            if (sel == nb) {                       // ligne "Quitter"
+                continuer = false;
+            } else {
+                Remonte r = remontes.get(sel);
+                List<Troncon> avant = Accessibilite.inutilisables(domaine);   // avant le changement
+                r.change_ouvert();
+                List<Troncon> apres = Accessibilite.inutilisables(domaine);   // après le changement
+                message = message_changement("Remontee", r, avant, apres);
+            }
+        }
+        if (Clavier.caractere == '0' || touche == Clavier.Touche.FIN) {
+            continuer = false;
+        }
+    }
+}
+
+
+    private String message_changement(String type, Troncon t, List<Troncon> avant, List<Troncon> apres) {
+        if (t.is_ouvert()) {
+
+            // il est ouvert mais on ne peut pas l'utiliser
+            if (apres.contains(t)) {
+                return Console.erreur(type + " " + t.getNom() + " ne peut pas etre ouvert car il est inaccessible");
+            }
+
+            // ceux qui été inutilisable avant et qui ne le sont plus
+            String retablis = "";
+            int nb = 0;
+            for (Troncon autre : avant) {
+                if (!apres.contains(autre)) {
+                    retablis = retablis + " n°" + autre.getId();
+                    nb = nb + 1;
+                }
+            }
+
+            if (nb == 0) {
+                return Console.succes(type + " " + t.getNom() + " ouverte");
+            }
+            return Console.succes(type + " " + t.getNom() + " ouverte - " + nb + " redevenu(s) utilisable(s) :" + retablis);
+        }
+
+        String consequences = "";
+        int nb = 0;
+        for (Troncon autre : apres) {
+            if (!avant.contains(autre)) {
+                consequences = consequences + " n°" + autre.getId();
+                autre.ouvert = false;
+                nb = nb + 1;
+            }
+        }
+
+        if (nb == 0) {
+            return Console.succes(type + " " + t.getNom() + " fermee");
+        }
+        return Console.info(type + " " + t.getNom() + " fermee - " + nb + " inutilisable(s) :" + consequences);
+    }
+
+    private void afficher_remontee(List<Remonte> remontes, int sel, String message) {
+        Console.effacer();
+
+        String tab = "\t\t\t\t\t\t\t";
+
+        for (int i = 0; i < 6; i++) {
+            System.out.println();
+        }
+
+        System.out.println(tab + "=== OUVERTURE / FERMETURE DES REMONTEES ===");
+        System.out.println();
+
+        for (int i = 0; i < remontes.size(); i++) {
+            Remonte r = remontes.get(i);
+            String curseur = (i == sel) ? ">" : " ";
+
+            String etat = r.is_ouvert()
+                    ? Console.c(Console.VERT, "(ouverte)")
+                    : Console.c(Console.ROUGE, "(fermee)");
+
+            System.out.printf(tab + " %s %2d | %s %s%n", curseur, i + 1, r.getNom(), etat);
+        }
+
+        if (sel == remontes.size()) {
+            System.out.println(tab + " > " + (remontes.size() + 1) + " | Quitter");
+        } else {
+            System.out.println(tab + "   " + (remontes.size() + 1) + " | Quitter");
+        }
+
+        System.out.println();
+        System.out.println(tab + message);
+    }
+
     private static final String[][] OPTIONS = {
-            {"1", "Choix 1"},
-            {"2", "Choix 2"},
-            {"3", "Choix 3"},
+            {"1", "Ouverture / Fermeture piste"},
+            {"2", "Ouverture / Fermeture remonté"},
+            {"3", "Sauvegarde"},
             {"0", "Quitter (retour menu principal)"}
     };
 
@@ -62,7 +254,14 @@ public class MenuAdministrateur {
 
             if (choix == OPTIONS.length - 1) {
                 continuer = false;
-            } else if (choix >= 0) {
+            }
+            else if(choix == 0){
+                gerer_piste();
+            }
+            else if(choix == 1){
+                gerer_remonte();
+            }
+            else if (choix ==2) {
                 message = Console.info(OPTIONS[choix][1] + " : a venir...");
             }
         }
@@ -97,4 +296,9 @@ public class MenuAdministrateur {
 
         Console.ecran(t, message);
     }
+
+
+
+
+
 }

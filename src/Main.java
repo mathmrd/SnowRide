@@ -11,7 +11,7 @@ public class Main {
 
     // ne pas effacer le code suivant merci !!!!!!!!!!!!!!!!
     //!!!!!!!!!!!!!!!!!!!
-
+/*
     public static void main(String[] args) throws IOException {
         Domaine domaine = new Domaine("src/AURON.txt");
 
@@ -33,23 +33,26 @@ public class Main {
         }
     }
 
-    //!!!!!!!!!!!!!!! si vous voulez remettre le code , enlever juste les // et mettre en /**/ le code au dessus
+    //!!!!!!!!!!!!!!! si vous voulez remettre le code , enlever juste les // et mettre en  le code au dessus
 
+            */
 
     //Nom AURON la station : remplace "TITRE" par le nom de ta station.
 
     public static final String NOM_STATION = "SNOW RIDE";
 
 
-     // * Taille de l'écran (en caractères) : 0 = détection automatique.
-     // * Mets d'autres valeurs seulement si tu veux forcer une taille précise.
+    // * Taille de l'écran (en caractères) : 0 = détection automatique.
+    // * Mets d'autres valeurs seulement si tu veux forcer une taille précise.
 
     public static final int LARGEUR_ECRAN = 0;
     public static final int HAUTEUR_ECRAN = 0;
 
-    //public static void main(String[] args) {
-      //  new MenuUtilisateur().lancer();
+    public static void main(String[] args) throws IOException{
+        Domaine domaine = new Domaine("src/AURON.txt");
+        new MenuUtilisateur(domaine).lancer();
     }
+}
     //######################################
 
 
