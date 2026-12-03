@@ -1,3 +1,7 @@
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+
 /**
  * Menu principal : celui des usagers de la station (borne interactive).
  *
@@ -10,6 +14,16 @@
  * les messages s'affichent sur la ligne juste au-dessus de la saisie.
  */
 public class MenuUtilisateur {
+
+
+    Domaine domaine;
+
+    public MenuUtilisateur(Domaine domaine) {
+        this.domaine = domaine;
+    }
+
+
+
 
     private static final String MDP_ADMIN = "1234";
 
@@ -62,7 +76,7 @@ public class MenuUtilisateur {
                 message = Console.info("Espace utilisateur : a venir...");
             } else if (choix == ADMIN) {
                 if (verifierMotDePasse(MDP_ADMIN, "Acces administrateur")) {
-                    new MenuAdministrateur().lancer();
+                    new MenuAdministrateur(domaine).lancer();
                     message = Console.info("Retour au menu principal");
                 } else {
                     message = Console.erreur("Mot de passe incorrect - acces refuse");

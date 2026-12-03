@@ -21,6 +21,15 @@ public abstract class Troncon {
     public String getNom() {
         return nom;
     }
+    public void change_ouvert(){
+        if(ouvert){
+            ouvert = false;
+        }
+        else{ ouvert = true;}
+    }
+    public boolean is_ouvert(){
+        return ouvert;
+    }
 
 
 }
