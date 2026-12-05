@@ -11,7 +11,7 @@ public abstract class Troncon {
         this.id = id;
         this.depart = depart;
         this.arriver = arriver;
-        this.ouvert = true;
+        this.ouvert = false;
     }
 
     public int getId() {
@@ -20,22 +20,6 @@ public abstract class Troncon {
 
     public String getNom() {
         return nom;
-    }
-    public void change_ouvert(){
-        if(ouvert){
-            ouvert = false;
-        }
-        else{ ouvert = true;}
-    }
-    public boolean is_ouvert(){
-        return ouvert;
-    }
-    public Sommet getDepart() {
-        return depart;
-    }
-
-    public Sommet getArriver() {
-        return arriver;
     }
 
 
