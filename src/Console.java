@@ -1,10 +1,18 @@
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * Outils d'affichage pour la console : couleurs, centrage, écran unique
- * qui s'efface, cadres de menu et lecture du clavier.
+ * Outils d'affichage pour la console, sur Mac, Linux et Windows :
+ *   1. couleurs et texte ;
+ *   2. écran unique qui s'efface ;
+ *   3. cadres de menu ;
+ *   4. lecture du clavier ;
+ *   5. partie spéciale Windows (taille de la fenêtre et touches).
  */
 public class Console {
 
@@ -195,5 +203,131 @@ public class Console {
             return null;
         }
         return octets.toString(StandardCharsets.UTF_8).trim();
+    }
+
+    // ------------------------------------------------------------------
+    //  5. Partie spéciale Windows
+    // ------------------------------------------------------------------
+    //
+    //  Sous Windows, Java ne sait pas lire une touche seule ni connaître
+    //  la taille de la fenêtre. On lance donc un petit script PowerShell
+    //  qui tourne en arrière-plan dans la même fenêtre et nous envoie
+    //  une ligne de texte à chaque événement :
+    //      "TAILLE 120 30"   la fenêtre fait 120 colonnes et 30 lignes
+    //      "HAUT" / "BAS"    une flèche
+    //      "ENTREE" / "RETOUR"
+    //      "CAR 65"          un caractère (65 = 'A')
+
+    private static final String SCRIPT_POWERSHELL = String.join("\n",
+            "$ErrorActionPreference = 'Stop'",
+            "try {",
+            "  $avant = ''",
+            "  while ($true) {",
+            "    $s = $Host.UI.RawUI.WindowSize",                      // taille de la fenêtre
+            "    $taille = \"TAILLE $($s.Width) $($s.Height)\"",
+            "    if ($taille -ne $avant) { [Console]::Out.WriteLine($taille); $avant = $taille }",
+            "    while ([Console]::KeyAvailable) {",                    // une touche a été tapée
+            "      $k = [Console]::ReadKey($true)",
+            "      if     ($k.Key -eq 'UpArrow')   { [Console]::Out.WriteLine('HAUT') }",
+            "      elseif ($k.Key -eq 'DownArrow') { [Console]::Out.WriteLine('BAS') }",
+            "      elseif ($k.Key -eq 'Enter')     { [Console]::Out.WriteLine('ENTREE') }",
+            "      elseif ($k.Key -eq 'Backspace') { [Console]::Out.WriteLine('RETOUR') }",
+            "      elseif ([int]$k.KeyChar -ne 0)  { [Console]::Out.WriteLine('CAR ' + [int]$k.KeyChar) }",
+            "    }",
+            "    Start-Sleep -Milliseconds 30",
+            "  }",
+            "} catch { [Console]::Out.WriteLine('ERREUR') }");
+
+    private static boolean windowsDemarre = false;          // on n'essaie qu'une fois
+    private static volatile boolean windowsActif = false;   // le script répond
+    private static volatile int[] tailleWindows;            // {largeur, hauteur}
+    private static final LinkedBlockingQueue<String> touchesWindows = new LinkedBlockingQueue<>();
+
+    /** true si le programme tourne sous Windows. */
+    public static boolean estWindows() {
+        return System.getProperty("os.name").toLowerCase().startsWith("windows");
+    }
+
+    /** true si le script PowerShell fonctionne (il est lancé au premier appel). */
+    public static synchronized boolean windowsActif() {
+        if (!windowsDemarre) {
+            windowsDemarre = true;
+            demarrerPowerShell();
+        }
+        return windowsActif;
+    }
+
+    /** Taille de la fenêtre Windows {largeur, hauteur}, ou null si inconnue. */
+    public static int[] tailleWindows() {
+        return windowsActif() ? tailleWindows : null;
+    }
+
+    /** Attend la prochaine touche envoyée par PowerShell (null si le script s'arrête). */
+    public static String toucheWindows() {
+        try {
+            return touchesWindows.take();
+        } catch (InterruptedException e) {
+            return null;
+        }
+    }
+
+    private static void demarrerPowerShell() {
+        // Dans IntelliJ il n'y a pas de vraie fenêtre de console :
+        // PowerShell ouvrirait une nouvelle fenêtre noire, donc on ne le lance pas.
+        if (!estWindows() || !vraieConsole()) return;
+        try {
+            // le script est passé encodé en Base64 (ce que demande PowerShell)
+            String code = Base64.getEncoder().encodeToString(SCRIPT_POWERSHELL.getBytes(StandardCharsets.UTF_16LE));
+            Process ps = new ProcessBuilder("powershell", "-NoProfile", "-EncodedCommand", code)
+                    .redirectInput(ProcessBuilder.Redirect.INHERIT)    // il lit notre clavier
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .start();
+            Runtime.getRuntime().addShutdownHook(new Thread(ps::destroy));   // arrêté avec le jeu
+
+            BufferedReader sortie = new BufferedReader(new InputStreamReader(ps.getInputStream()));
+            String premiere = sortie.readLine();                    // doit être "TAILLE ..."
+            if (premiere == null || !premiere.startsWith("TAILLE")) {
+                ps.destroy();
+                return;
+            }
+            lireTailleWindows(premiere);
+            windowsActif = true;
+
+            // un fil d'exécution à part lit les lignes du script pendant tout le jeu
+            Thread lecteur = new Thread(() -> {
+                try {
+                    String ligne;
+                    while ((ligne = sortie.readLine()) != null) {
+                        if (ligne.startsWith("TAILLE")) lireTailleWindows(ligne);
+                        else touchesWindows.add(ligne);
+                    }
+                } catch (IOException e) {
+                    // le script s'est arrêté
+                }
+                windowsActif = false;
+                touchesWindows.add("FIN");
+            });
+            lecteur.setDaemon(true);      // ne bloque pas la fermeture du programme
+            lecteur.start();
+        } catch (IOException e) {
+            windowsActif = false;         // PowerShell introuvable
+        }
+    }
+
+    /** "TAILLE 120 30" -> tailleWindows = {120, 30} */
+    private static void lireTailleWindows(String ligne) {
+        String[] morceaux = ligne.split(" ");
+        tailleWindows = new int[]{Integer.parseInt(morceaux[1]), Integer.parseInt(morceaux[2])};
+    }
+
+    /** true si le programme a une vraie fenêtre de console (et pas la console d'IntelliJ). */
+    private static boolean vraieConsole() {
+        java.io.Console console = System.console();
+        if (console == null) return false;
+        try {   // depuis Java 22, il faut en plus demander isTerminal()
+            return (Boolean) java.io.Console.class.getMethod("isTerminal").invoke(console);
+        } catch (Exception e) {
+            return true;  // Java plus ancien : console != null suffit
+        }
     }
 }
