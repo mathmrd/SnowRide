@@ -65,13 +65,21 @@ public class MenuAdministrateur {
         System.out.println(tab + "=== OUVERTURE / FERMETURE DES PISTES ===");
         System.out.println();
 
+        // on calcule UNE seule fois la liste des troncons ouverts mais inutilisables
+        List<Troncon> inutilisables = Accessibilite.inutilisables(domaine);
+
         for (int i = 0; i < pistes.size(); i++) {
             Piste p = pistes.get(i);
             String curseur = (i == sel) ? ">" : " ";
 
-            String etat = p.is_ouvert()
-                    ? Console.c(Console.VERT, "(ouverte)")
-                    : Console.c(Console.ROUGE, "(fermee)");
+            String etat;
+            if (!p.is_ouvert()) {
+                etat = Console.c(Console.ROUGE, "(fermee)");
+            } else if (inutilisables.contains(p)) {
+                etat = Console.c(Console.JAUNE, "(inutilisable)");
+            } else {
+                etat = Console.c(Console.VERT, "(ouverte)");
+            }
 
             System.out.printf(tab + " %s %2d | %s %s%n", curseur, i + 1, p.getNom(), etat);
         }
@@ -126,9 +134,9 @@ public void gerer_remonte() {
     private String message_changement(String type, Troncon t, List<Troncon> avant, List<Troncon> apres) {
         if (t.is_ouvert()) {
 
-            // il est ouvert mais on ne peut pas l'utiliser
+            // il est ouvert mais on ne peut pas l'utiliser pour l'instant
             if (apres.contains(t)) {
-                return Console.erreur(type + " " + t.getNom() + " ne peut pas etre ouvert car il est inaccessible");
+                return Console.info(type + " " + t.getNom() + " ouverte mais inutilisable (pas de chemin complet)");
             }
 
             // ceux qui été inutilisable avant et qui ne le sont plus
@@ -175,13 +183,21 @@ public void gerer_remonte() {
         System.out.println(tab + "=== OUVERTURE / FERMETURE DES REMONTEES ===");
         System.out.println();
 
+        // on calcule UNE seule fois la liste des troncons ouverts mais inutilisables
+        List<Troncon> inutilisables = Accessibilite.inutilisables(domaine);
+
         for (int i = 0; i < remontes.size(); i++) {
             Remonte r = remontes.get(i);
             String curseur = (i == sel) ? ">" : " ";
 
-            String etat = r.is_ouvert()
-                    ? Console.c(Console.VERT, "(ouverte)")
-                    : Console.c(Console.ROUGE, "(fermee)");
+            String etat;
+            if (!r.is_ouvert()) {
+                etat = Console.c(Console.ROUGE, "(fermee)");
+            } else if (inutilisables.contains(r)) {
+                etat = Console.c(Console.JAUNE, "(inutilisable)");
+            } else {
+                etat = Console.c(Console.VERT, "(ouverte)");
+            }
 
             System.out.printf(tab + " %s %2d | %s %s%n", curseur, i + 1, r.getNom(), etat);
         }
