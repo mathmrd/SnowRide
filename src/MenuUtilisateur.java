@@ -83,9 +83,14 @@ public class MenuUtilisateur {
             if (choix == UTILISATEUR) {
                 new EspaceUtilisateur(domaine).lancer();
                 message = Console.info("Retour au menu principal");
+
             } else if (choix == ADMIN) {
-                if (verifierMotDePasse(MDP_ADMIN, "Acces administrateur")) {
+                String saisie = demanderMotDePasse("Acces administrateur");
+                if (saisie.equals(MDP_ADMIN)) {
                     new MenuAdministrateur(domaine).lancer();
+                    message = Console.info("Retour au menu principal");
+                } else if (saisie.equalsIgnoreCase("S")) {          // "S" = menu secours
+                    new MenuSecours().lancer();
                     message = Console.info("Retour au menu principal");
                 } else {
                     message = Console.erreur("Mot de passe incorrect - acces refuse");
@@ -104,10 +109,10 @@ public class MenuUtilisateur {
                 : "z = monter, s = descendre, Entree = valider (ou tapez 1, 2, 3)");
     }
 
-    /** Redessine l'écran en demandant le mot de passe ; true s'il est correct. */
-    private boolean verifierMotDePasse(String attendu, String quoi) {
+    /** Redessine l'écran en demandant le mot de passe ; renvoie ce qui a été tapé. */
+    private String demanderMotDePasse(String quoi) {
         afficher(Console.info(quoi + " : entrez le mot de passe"));
-        return Console.lireMotDePasse("Mot de passe").equals(attendu);
+        return Console.lireMotDePasse("Mot de passe");
     }
 
     private void afficher(String message) {
