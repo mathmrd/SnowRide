@@ -7,7 +7,7 @@ import java.io.InputStream;
  * Dans un vrai terminal, on passe en mode "brut" avec stty : chaque touche
  * arrive immédiatement, sans attendre Entrée, et n'est pas affichée.
  *
- * Sous Windows, les touches arrivent par le script PowerShell de ConsoleWindows.
+ * Sous Windows, les touches arrivent par le script PowerShell de Console.
  *
  * La console d'IntelliJ ne transmet pas les flèches au programme : on y lit
  * donc une ligne à la fois ("z" = haut, "s" = bas, Entrée seule = valider).
@@ -31,7 +31,7 @@ public class Clavier {
 
     /** Active ou désactive le mode brut du terminal (Console.lire le désactive). */
     public static void modeBrut(boolean actif) {
-        if (actif == brut || ConsoleWindows.estWindows() || !Ecran.estUnTerminal()) return;
+        if (actif == brut || Console.estWindows() || !Ecran.estUnTerminal()) return;
         brut = actif;
         String reglage = actif ? "-icanon -echo min 1" : "icanon echo";
         try {
@@ -46,7 +46,7 @@ public class Clavier {
     public static Touche lire() {
         caractere = 0;
         if (!Ecran.estUnTerminal()) return lireLigne();
-        if (ConsoleWindows.estWindows()) return lireWindows();
+        if (Console.estWindows()) return lireWindows();
         modeBrut(true);      // reste actif jusqu'à la prochaine saisie de texte
         try {
             return lireBrut();
@@ -78,8 +78,8 @@ public class Clavier {
 
     /** Console Windows : la touche envoyée par le script PowerShell. */
     private static Touche lireWindows() {
-        String t = ConsoleWindows.touche();
-        if (t == null) return Touche.FIN;
+        String t = Console.toucheWindows();
+        if (t == null || t.equals("FIN")) return Touche.FIN;
         switch (t) {
             case "HAUT":   return Touche.HAUT;
             case "BAS":    return Touche.BAS;
