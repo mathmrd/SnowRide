@@ -83,6 +83,8 @@ public class EspaceUtilisateur {
 
             if (choix == OPTIONS.length - 1) {
                 continuer = false;                       // Retour
+            } else if (choix == 0) {
+                new RechercheItineraire(domaine).lancer();     // Recherche itineraire
             } else if (choix >= 0) {
                 message = Console.info(OPTIONS[choix][1] + " : a venir...");
             }
