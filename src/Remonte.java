@@ -14,6 +14,14 @@ public class Remonte extends Troncon {
     }
 
 
+    public int getCapacite() {
+        return capacite;
+    }
+
+    public int getType() {
+        return type;
+    }
+
     @Override
     public String toString() {
         return "Remonte #" + getId() + " (" + getNom() + ") - type=" + type + ", capacite=" + capacite;

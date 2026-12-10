@@ -19,21 +19,21 @@ Auron
 17;Haut_las_donnas
 18;Sommet_18
 25
-1;2;1;Nabine / ESF;3;200
+1;2;1;Nabine_ESF;3;200
 2;3;2;Nabine2;3;100
 3;4;3;Nabine3;3;60
-4;5;4;Nabine / blainon;3;50
-6;7;5;Colombier;2;30
-7;8;6;Colombier;2;750
+4;5;4;Nabine_blainon;3;50
+6;7;5;Colombier1;2;30
+7;8;6;Colombier2;2;750
 7;8;7;Ubac;1;550
 8;9;8;Traverse_Ubac;2;150
 8;5;9;Ubac;1;350
-9;3;10;comlombier/olympique;2;500
+9;3;10;comlombier_olympique;2;500
 6;10;11;Traverse1;2;50
 10;11;12;Traverse2;2;780
 11;12;13;Traverse3;2;20
-12;13;14;Traverse4;2;250
-13;14;15;Traverse5;2;200
+12;13;14;Traverse4;2;450
+13;14;15;Traverse5;2;300
 14;1;16;Traverse6;2;1000
 12;9;17;Olympique;0;700
 13;1;18;Les_cables;0;800
@@ -41,7 +41,7 @@ Auron
 15;16;20;Combe_des_abris;0;580
 17;16;21;Ciavalet;1;250
 17;18;22;Baudric;2;600
-18;11;23;Olympique;1;380
+18;11;23;Olympique;1;530
 18;10;24;Baudric;2;480
 16;14;25;Ciavalet;1;1250
 4

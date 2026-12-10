@@ -46,9 +46,9 @@ public class Accessibilite {
         return visite;
     }
 
-    /**
-     renvoie les troncons qui sont ouvert mais qui ne serve plus a rien
-     */
+
+     //renvoie les troncons qui sont ouvert mais qui ne serve plus a rien
+
     public static List<Troncon> inutilisables(Domaine domaine) {
         boolean[] aller = parcours(domaine, true);
         boolean[] retour = parcours(domaine, false);
