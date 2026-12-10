@@ -22,6 +22,7 @@ public class RechercheItineraire {
             System.out.println("   2. Le moins d'etapes                    - BFS");
             System.out.println("   3. Le plus long (distance de ski)       - DFS");
             System.out.println("   4. Boucle de glisse (aller et retour)   - double Dijkstra");
+            System.out.println("   5. Avec mes criteres (niveau, remontees, temps)");
             System.out.println("   0. Retour");
             System.out.println();
             System.out.println("   " + message);
@@ -30,12 +31,29 @@ public class RechercheItineraire {
             String choix = Console.lire("Votre choix").trim();
             if (choix.equals("0")) {
                 continuer = false;
-            } else if (choix.equals("1") || choix.equals("2") || choix.equals("3") || choix.equals("4")) {
+            } else if (choix.equals("1") || choix.equals("2") || choix.equals("3") || choix.equals("4")|| choix.equals("5")) {
                 rechercher(Integer.parseInt(choix));
-            } else {
+            }else {
                 message = "Choix invalide";
             }
         }
+    }
+
+    /** Pose les questions à l'usager et remplit ses critères. */
+    private Criteres demanderCriteres() {
+        Criteres c = new Criteres();
+
+        String niveau = Console.lire("Piste la plus dure acceptee (0 noire, 1 rouge, 2 bleue, 3 verte)").trim();
+        if (niveau.equals("1") || niveau.equals("2") || niveau.equals("3")) {
+            c.couleurMax = Integer.parseInt(niveau);
+        }
+
+        c.remonteeRefusee[0] = Console.lire("Eviter les telepheriques ? (o/n)").trim().equals("o");
+        c.remonteeRefusee[1] = Console.lire("Eviter les telesieges ? (o/n)").trim().equals("o");
+        c.remonteeRefusee[2] = Console.lire("Eviter les tire-fesses ? (o/n)").trim().equals("o");
+
+        c.plusRapide = Console.lire("Le plus rapide (r) ou le plus court (c) ?").trim().equals("r");
+        return c;
     }
 
     /** Demande le départ et l'arrivée, lance l'algorithme et affiche le résultat. */
@@ -43,6 +61,10 @@ public class RechercheItineraire {
         Sommet depart;
         Sommet passage = null;      // seulement pour la boucle
         Sommet arrivee;
+        Criteres criteres = null;
+        if (choix == 5) {
+            criteres = demanderCriteres();
+        }
         if (choix == 4) {
             depart = demanderSommet("Point de depart");
             if (depart == null) return;
@@ -99,6 +121,10 @@ public class RechercheItineraire {
             } else if (choix == 2) {
                 chemin = recherche.bfs(depart, arrivee);
                 titre = "LE MOINS D'ETAPES";
+            } else if (choix == 5) {
+                recherche.setParTemps(criteres.plusRapide);
+                chemin = recherche.dijkstra(depart, arrivee, criteres.interdits(domaine.getTroncons()));
+                titre = criteres.plusRapide ? "LE PLUS RAPIDE" : "LE PLUS COURT";
             } else {
                 chemin = recherche.plusLong(depart, arrivee);
                 titre = "LE PLUS LONG";
@@ -131,9 +157,14 @@ public class RechercheItineraire {
                     + t.getDepart().nom + " -> " + t.getArriver().nom + detail);
             numero = numero + 1;
         }
+        int total = 0;
+        for (Troncon t : chemin.getTroncons()) {
+            total += Criteres.temps(t);
+        }
         System.out.println("   --> " + chemin.getTroncons().size() + " etape(s) : "
                 + chemin.nbPistes() + " piste(s), " + chemin.nbRemontees() + " remontee(s), "
-                + chemin.distanceSki() + " m de ski");
+                + chemin.distanceSki() + " m de ski, environ " + (total / 60) + " min");
+
     }
 
 

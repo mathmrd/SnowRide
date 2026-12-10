@@ -9,6 +9,11 @@ public class Recherche {
 
     private Domaine domaine;
     private List<Troncon> utilisables = new ArrayList<>();   // ouverts et utiles
+    private boolean parTemps = false;   // false = distance, true = t   emps
+
+    public void setParTemps(boolean parTemps) {
+        this.parTemps = parTemps;
+    }
 
     // pour le DFS (p   lus long chemin)
     private List<Troncon> meilleurChemin;
@@ -21,19 +26,22 @@ public class Recherche {
         for (Troncon t : domaine.getTroncons()) {
             if (t.is_ouvert() && !inutiles.contains(t)) {
                 utilisables.add(t);
+
             }
         }
     }
 
     private int poids(Troncon t) {
+        if (parTemps) {
+            return Criteres.temps(t);
+        }
         if (t instanceof Piste) {
             return ((Piste) t).getLongueur();
         }
         return 0;
     }
 
-
-
+    
 
     public Chemin bfs(Sommet depart, Sommet arrivee) {
         int n = domaine.getSommets().size() + 1;
