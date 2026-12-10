@@ -102,7 +102,6 @@ public class MenuUtilisateur {
         Console.effacer();   // on quitte en laissant un écran propre
     }
 
-    /** Rappel des touches, affiché quand il n'y a pas d'autre message. */
     private String aide() {
         return Console.c(Console.BLANC, Ecran.estUnTerminal()
                 ? "Fleches haut / bas pour choisir, Entree pour valider"

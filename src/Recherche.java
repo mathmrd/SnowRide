@@ -13,6 +13,7 @@ public class Recherche {
     // pour le DFS (p   lus long chemin)
     private List<Troncon> meilleurChemin;
     private int meilleureDistance;
+    private List<List<Troncon>> cheminsTrouves;
 
     public Recherche(Domaine domaine) {
         this.domaine = domaine;
@@ -146,23 +147,75 @@ public class Recherche {
         }
     }
 
-
-
-
-
-    public Chemin[] boucle(Sommet haut, Sommet cible) {
-        Chemin aller = dijkstra(haut, cible, new ArrayList<Troncon>());
+    /**
+     * Double Dijkstra : 1er Dijkstra de depart jusqu'au point de passage (l'aller),
+     * 2e Dijkstra du point de passage jusqu'a l'arrivee (le retour), sans reprendre
+     * les troncons de l'aller. S'il n'y a pas d'autre chemin, on autorise a les reprendre.
+     * Si arrivee = depart, c'est une vraie boucle ; sinon l'arrivee est ailleurs.
+     *
+     * @return {aller, retour}, ou null s'il n'y a pas d'aller ou pas de retour
+     */
+    public Chemin[] boucle(Sommet depart, Sommet passage, Sommet arrivee) {
+        Chemin aller = dijkstra(depart, passage, new ArrayList<Troncon>());
         if (aller == null) {
             return null;
         }
-        Chemin retour = dijkstra(cible, haut, aller.getTroncons());
+        Chemin retour = dijkstra(passage, arrivee, aller.getTroncons());
         if (retour == null) {
-            retour = dijkstra(cible, haut, new ArrayList<Troncon>());
+            retour = dijkstra(passage, arrivee, new ArrayList<Troncon>());
         }
         if (retour == null) {
             return null;
         }
         return new Chemin[]{aller, retour};
+    }
+
+
+    /** true si le retour utilise au moins un troncon de l'aller. */
+    public boolean retourReprendAller(Chemin aller, Chemin retour) {
+        for (Troncon t : retour.getTroncons()) {
+            if (aller.getTroncons().contains(t)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Tous les chemins possibles de depart a arrivee, sans repasser deux fois par le meme
+     * sommet (meme DFS que plusLong, mais on garde tous les chemins).
+     * La liste est triee du plus court au plus long (distance de ski).
+     */
+    public List<Chemin> tousLesChemins(Sommet depart, Sommet arrivee) {
+        cheminsTrouves = new ArrayList<>();
+        boolean[] visite = new boolean[domaine.getSommets().size() + 1];
+        visite[depart.id] = true;
+        dfsTous(depart.id, arrivee.id, visite, new ArrayList<Troncon>());
+
+        List<Chemin> resultat = new ArrayList<>();
+        for (List<Troncon> troncons : cheminsTrouves) {
+            resultat.add(new Chemin(depart, troncons));
+        }
+        // tri : on compare les distances de ski deux a deux
+        resultat.sort((c1, c2) -> c1.distanceSki() - c2.distanceSki());
+        return resultat;
+    }
+
+    private void dfsTous(int courant, int arrivee, boolean[] visite, List<Troncon> chemin) {
+        if (courant == arrivee) {
+            cheminsTrouves.add(new ArrayList<>(chemin));    // on garde une copie
+            return;
+        }
+        for (Troncon t : utilisables) {
+            int suivant = t.getArriver().id;
+            if (t.getDepart().id == courant && !visite[suivant]) {
+                visite[suivant] = true;
+                chemin.add(t);
+                dfsTous(suivant, arrivee, visite, chemin);
+                chemin.remove(chemin.size() - 1);       // retour arriere
+                visite[suivant] = false;
+            }
+        }
     }
 
 
