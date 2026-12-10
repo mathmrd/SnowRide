@@ -278,8 +278,12 @@ public void gerer_remonte() {
                 gerer_remonte();
             }
             else if (choix == 2) {
-                //sauvegarde
-                message = Console.info(OPTIONS[choix][1] + " Sauvegarde effectuer");
+                try {
+                    domaine.sauvegarde();
+                    message = Console.succes("Sauvegarde effectuee");
+                } catch (IOException e) {
+                    message = Console.erreur("Erreur de sauvegarde : " + e.getMessage());
+                }
             }
         }
     }
@@ -313,13 +317,5 @@ public void gerer_remonte() {
 
         Console.ecran(t, message);
     }
-
-    public void sauvegarde(){
-
-    }
-
-
-
-
 
 }

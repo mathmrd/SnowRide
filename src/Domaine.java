@@ -46,6 +46,10 @@ public class Domaine {
             Sommet arriver = l_sommets.get(idArr);
 
             Piste p = new Piste(longueur, couleur, nomPiste, idTroncon, depart, arriver);
+            // 7e colonne facultative : 0 = fermee, 1 = ouverte
+            if (parties.length > 6 && parties[6].trim().equals("0")) {
+                p.change_ouvert();
+            }
             l_troncons.add(p);
         }
 
@@ -64,6 +68,10 @@ public class Domaine {
             Sommet arriver = l_sommets.get(idArr);
 
             Remonte r = new Remonte(capacite, type, nomRemonte, idTroncon, depart, arriver);
+            // 7e colonne facultative : 0 = fermee, 1 = ouverte
+            if (parties.length > 6 && parties[6].trim().equals("0")) {
+                r.change_ouvert();
+            }
             l_troncons.add(r);
         }
 
@@ -116,22 +124,24 @@ public class Domaine {
             ecrivain.printf("%d;%s%n", s.id, s.nom);
         }
 
-        // pistes : depart;arrivee;id;nom;couleur;longueur
+        // pistes : depart;arrivee;id;nom;couleur;longueur;ouvert(1/0)
         List<Piste> pistes = getPistes();
         ecrivain.println(pistes.size());
         for (Piste p : pistes) {
-            ecrivain.printf("%d;%d;%d;%s;%d;%d%n",
+            int ouvert = p.is_ouvert() ? 1 : 0;
+            ecrivain.printf("%d;%d;%d;%s;%d;%d;%d%n",
                     p.getDepart().id, p.getArriver().id, p.getId(),
-                    p.getNom(), p.getCouleur(), p.getLongueur());
+                    p.getNom(), p.getCouleur(), p.getLongueur(), ouvert);
         }
 
-        // remontees : depart;arrivee;id;nom;type;capacite
+        // remontees : depart;arrivee;id;nom;type;capacite;ouvert(1/0)
         List<Remonte> remontees = getRemontees();
         ecrivain.println(remontees.size());
         for (Remonte r : remontees) {
-            ecrivain.printf("%d;%d;%d;%s;%d;%d%n",
+            int ouvert = r.is_ouvert() ? 1 : 0;
+            ecrivain.printf("%d;%d;%d;%s;%d;%d;%d%n",
                     r.getDepart().id, r.getArriver().id, r.getId(),
-                    r.getNom(), r.getType(), r.getCapacite());
+                    r.getNom(), r.getType(), r.getCapacite(), ouvert);
         }
 
         ecrivain.close();
