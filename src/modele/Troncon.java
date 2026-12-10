@@ -1,3 +1,5 @@
+package modele;
+
 public abstract class Troncon {
 
     protected String nom;
@@ -26,6 +28,9 @@ public abstract class Troncon {
             ouvert = false;
         }
         else{ ouvert = true;}
+    }
+    public void setOuvert(boolean ouvert) {
+        this.ouvert = ouvert;
     }
     public boolean is_ouvert(){
         return ouvert;

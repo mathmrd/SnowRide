@@ -1,3 +1,6 @@
+package vue;
+
+import controleur.*;
 import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
 import java.io.File;

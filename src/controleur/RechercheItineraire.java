@@ -1,3 +1,8 @@
+package controleur;
+
+import modele.*;
+import algo.*;
+import vue.*;
 import java.util.*;
 
 //partie juste pour l'affichage et appel des différents algos pour l'interface utilisateur

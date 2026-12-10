@@ -1,3 +1,6 @@
+package algo;
+
+import modele.*;
 import java.util.*;
 
 /* algos de recherche, BFS moins d'étapes, dijkstra le plus court, DFS le plus long, parcours de

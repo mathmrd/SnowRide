@@ -1,3 +1,8 @@
+package controleur;
+
+import modele.*;
+import algo.*;
+import vue.*;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
@@ -160,7 +165,7 @@ public void gerer_remonte() {
         for (Troncon autre : apres) {
             if (!avant.contains(autre)) {
                 consequences = consequences + " n°" + autre.getId();
-                autre.ouvert = false;
+                autre.setOuvert(false);
                 nb = nb + 1;
             }
         }

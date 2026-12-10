@@ -1,3 +1,6 @@
+package controleur;
+
+import vue.*;
 /**
  * Menu Secours : on y accède en tapant "S" à la place du mot de passe administrateur.
  * "Quitter" ramène au menu principal.

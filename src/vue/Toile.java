@@ -1,3 +1,5 @@
+package vue;
+
 /**
  * Une "toile" de caractères : on y pose des dessins ASCII à des positions (x, y),
  * chacun avec sa couleur, puis on affiche le tout d'un coup.

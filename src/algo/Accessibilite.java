@@ -1,3 +1,6 @@
+package algo;
+
+import modele.*;
 import java.util.*;
 
 /*

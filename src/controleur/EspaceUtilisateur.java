@@ -1,3 +1,7 @@
+package controleur;
+
+import modele.*;
+import vue.*;
 /**
  * Espace des skieurs (accessible depuis le menu principal, option "Utilisateur").
  * "Retour" ramène au menu principal.

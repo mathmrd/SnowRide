@@ -1,8 +1,10 @@
+package modele;
+
 import java.util.ArrayList;
 
 public class Sommet {
-    int id;
-    String nom;
+    public int id;
+    public String nom;
     ArrayList<Troncon> l_troncon = new ArrayList<Troncon>();  //pas sur que ce soit utile
 
 

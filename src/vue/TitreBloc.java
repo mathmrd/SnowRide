@@ -1,3 +1,5 @@
+package vue;
+
 /**
  * Grand titre en "blocs" ombrés (style affiche) : chaque lettre est un petit dessin
  * de 7 lignes ; les bords en haut à gauche sont éclairés (cyan clair), le reste

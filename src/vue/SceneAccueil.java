@@ -1,3 +1,5 @@
+package vue;
+
 /**
  * Grand dessin de l'écran d'accueil : une piste avec un skieur et des sapins à gauche,
  * le titre et le menu au milieu, un chalet avec sa terrasse à droite.
