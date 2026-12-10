@@ -85,13 +85,14 @@ public class EspaceUtilisateur {
                 continuer = false;                       // Retour
             } else if (choix == 0) {
                 new RechercheItineraire(domaine).lancer();     // Recherche itineraire
+            } else if (choix == 1) {
+                new RechercheItineraire(domaine).lancerDecouverte();     // Parcours decouverte
             } else if (choix >= 0) {
                 message = Console.info(OPTIONS[choix][1] + " : a venir...");
             }
         }
     }
 
-    /** Rappel des touches, affiché quand il n'y a pas d'autre message. */
     private String aide() {
         return Console.c(Console.BLANC, Ecran.estUnTerminal()
                 ? "Fleches haut / bas pour choisir, Entree pour valider"

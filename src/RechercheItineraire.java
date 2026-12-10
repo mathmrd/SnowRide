@@ -41,11 +41,14 @@ public class RechercheItineraire {
     /** Demande le départ et l'arrivée, lance l'algorithme et affiche le résultat. */
     private void rechercher(int choix) {
         Sommet depart;
+        Sommet passage = null;      // seulement pour la boucle
         Sommet arrivee;
         if (choix == 4) {
-            depart = demanderSommet("Point de depart ET de retour (en haut)");
+            depart = demanderSommet("Point de depart");
             if (depart == null) return;
-            arrivee = demanderSommet("Point a atteindre (fin de l'aller)");
+            passage = demanderSommet("Point de passage (demi-tour)");
+            if (passage == null) return;
+            arrivee = demanderSommet("Arrivee (meme sommet que le depart = boucle fermee)");
         } else {
             depart = demanderSommet("Depart");
             if (depart == null) return;
@@ -55,8 +58,14 @@ public class RechercheItineraire {
 
         Console.effacer();
         System.out.println();
-        if (depart.id == arrivee.id) {
+        if (choix != 4 && depart.id == arrivee.id) {      // pour la boucle, c'est permis
             System.out.println("   Le depart et l'arrivee sont identiques.");
+            pause();
+            return;
+        }
+
+        if (choix == 4 && (passage.id == depart.id || passage.id == arrivee.id)) {
+            System.out.println("   Le point de passage doit etre different du depart et de l'arrivee.");
             pause();
             return;
         }
@@ -64,18 +73,18 @@ public class RechercheItineraire {
         Recherche recherche = new Recherche(domaine);   // tient compte des pistes/remontees fermees
 
         if (choix == 4) {
-            Chemin[] boucle = recherche.boucle(depart, arrivee);
+            Chemin[] boucle = recherche.boucle(depart, passage, arrivee);
             if (boucle == null) {
                 System.out.println("   Aucune boucle possible (pistes ou remontees fermees ?)");
             } else {
-                System.out.println("   === BOUCLE : " + depart.nom + " -> " + arrivee.nom + " -> " + depart.nom + " ===");
+                System.out.println("   === BOUCLE : " + depart.nom + " -> " + passage.nom + " -> " + arrivee.nom + " ===");
                 System.out.println();
-                System.out.println("   ALLER :");
+                System.out.println("   ALLER (" + depart.nom + " -> " + passage.nom + ") :");
                 afficherChemin(boucle[0]);
                 System.out.println();
-                System.out.println("   RETOUR :");
+                System.out.println("   RETOUR (" + passage.nom + " -> " + arrivee.nom + ") :");
                 afficherChemin(boucle[1]);
-                if (retourReprendAller(boucle[0], boucle[1])) {
+                if (recherche.retourReprendAller(boucle[0], boucle[1])) {
                     System.out.println("   (aucun autre retour possible : certains troncons sont repris)");
                 }
                 System.out.println();
@@ -127,15 +136,63 @@ public class RechercheItineraire {
                 + chemin.distanceSki() + " m de ski");
     }
 
-    /** true si le retour utilise au moins un tronçon de l'aller. */
-    private boolean retourReprendAller(Chemin aller, Chemin retour) {
-        for (Troncon t : retour.getTroncons()) {
-            if (aller.getTroncons().contains(t)) {
-                return true;
+
+    /**
+     * Parcours decouverte : on choisit un depart et une arrivee, et on affiche
+     * tous les parcours possibles, un par ligne (sommets traverses + distance).
+     */
+    public void lancerDecouverte() {
+        Sommet depart = demanderSommet("Parcours decouverte : depart");
+        if (depart == null) return;
+        Sommet arrivee = demanderSommet("Parcours decouverte : arrivee");
+        if (arrivee == null) return;
+
+        Console.effacer();
+        System.out.println();
+        if (depart.id == arrivee.id) {
+            System.out.println("   Le depart et l'arrivee sont identiques.");
+            pause();
+            return;
+        }
+
+        Recherche recherche = new Recherche(domaine);   // tient compte des pistes/remontees fermees
+        List<Chemin> chemins = recherche.tousLesChemins(depart, arrivee);
+
+        System.out.println("   === PARCOURS POSSIBLES : " + depart.nom + " -> " + arrivee.nom + " ===");
+        System.out.println();
+        if (chemins.isEmpty()) {
+            System.out.println("   Aucun parcours (pistes ou remontees fermees ?)");
+        } else {
+            System.out.println("   " + chemins.size() + " parcours, du plus court au plus long (distance de ski) :");
+            System.out.println();
+            int numero = 1;
+            for (Chemin c : chemins) {
+                System.out.println("   " + numero + ". " + ligneSommets(c));
+                System.out.println("      " + c.distanceSki() + " m de ski, "
+                        + c.nbRemontees() + " remontee(s)");
+                numero = numero + 1;
             }
         }
-        return false;
+        pause();
     }
+
+    /**
+     * Les sommets traverses sur une ligne, avec la longueur de chaque piste sur la fleche :
+     * A -200m-> B -remontee-> C ...
+     * (il peut y avoir 2 pistes entre les memes sommets : la longueur permet de les distinguer)
+     */
+    private String ligneSommets(Chemin chemin) {
+        String ligne = chemin.getDepart().nom;
+        for (Troncon t : chemin.getTroncons()) {
+            if (t instanceof Piste) {
+                ligne = ligne + " -" + ((Piste) t).getLongueur() + "m-> " + t.getArriver().nom;
+            } else {
+                ligne = ligne + " -remontee-> " + t.getArriver().nom;
+            }
+        }
+        return ligne;
+    }
+
 
     /** Affiche la liste des sommets et renvoie celui choisi (null si on annule avec 0). */
     private Sommet demanderSommet(String question) {
