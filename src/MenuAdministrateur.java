@@ -277,8 +277,9 @@ public void gerer_remonte() {
             else if(choix == 1){
                 gerer_remonte();
             }
-            else if (choix ==2) {
-                message = Console.info(OPTIONS[choix][1] + " : a venir...");
+            else if (choix == 2) {
+                //sauvegarde
+                message = Console.info(OPTIONS[choix][1] + " Sauvegarde effectuer");
             }
         }
     }
@@ -311,6 +312,10 @@ public void gerer_remonte() {
                 "MENU ADMINISTRATEUR", OPTIONS, selection);
 
         Console.ecran(t, message);
+    }
+
+    public void sauvegarde(){
+
     }
 
 

@@ -1,6 +1,9 @@
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+
 
 public class Domaine {
     private String nomStation;
@@ -99,4 +102,40 @@ public class Domaine {
         }
         return remontees;
     }
+
+    public void sauvegarde() throws IOException {
+
+        PrintWriter ecrivain = new PrintWriter(new FileWriter("src/AURON.txt"));
+
+        // nom de la station
+        ecrivain.println(nomStation);
+
+        // sommets : id;nom
+        ecrivain.println(l_sommets.size());
+        for (Sommet s : l_sommets.values()) {
+            ecrivain.printf("%d;%s%n", s.id, s.nom);
+        }
+
+        // pistes : depart;arrivee;id;nom;couleur;longueur
+        List<Piste> pistes = getPistes();
+        ecrivain.println(pistes.size());
+        for (Piste p : pistes) {
+            ecrivain.printf("%d;%d;%d;%s;%d;%d%n",
+                    p.getDepart().id, p.getArriver().id, p.getId(),
+                    p.getNom(), p.getCouleur(), p.getLongueur());
+        }
+
+        // remontees : depart;arrivee;id;nom;type;capacite
+        List<Remonte> remontees = getRemontees();
+        ecrivain.println(remontees.size());
+        for (Remonte r : remontees) {
+            ecrivain.printf("%d;%d;%d;%s;%d;%d%n",
+                    r.getDepart().id, r.getArriver().id, r.getId(),
+                    r.getNom(), r.getType(), r.getCapacite());
+        }
+
+        ecrivain.close();
+    }
+
+
 }
