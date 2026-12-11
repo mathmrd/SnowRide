@@ -94,7 +94,7 @@ public class MenuUtilisateur {
                     new MenuAdministrateur(domaine).lancer();
                     message = Console.info("Retour au menu principal");
                 } else if (saisie.equalsIgnoreCase("S")) {          // "S" = menu secours
-                    new MenuSecours().lancer();
+                    new MenuSecours(domaine).lancer();
                     message = Console.info("Retour au menu principal");
                 } else {
                     message = Console.erreur("Mot de passe incorrect - acces refuse");

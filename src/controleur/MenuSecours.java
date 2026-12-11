@@ -1,17 +1,17 @@
 package controleur;
 
 import vue.*;
-/**
- * Menu Secours : on y accède en tapant "S" à la place du mot de passe administrateur.
- * "Quitter" ramène au menu principal.
- *
- * Pour l'instant seule l'interface existe : le choix "Alerter les secours"
- * affiche juste un message "a venir".
- */
-public class MenuSecours {
+import modele.Domaine;
+// Menu Secours : on y accède en tapant "S" à la place du mot de passe administrateur.
 
+public class MenuSecours {
+    private Domaine domaine;
+
+    public MenuSecours(Domaine domaine) {
+        this.domaine = domaine;
+    }
     private static final String[][] OPTIONS = {
-            {"1", "Alerter les secours"},
+            {"1", "Trouver itinéraire"},
             {"0", "Quitter"}
     };
 
@@ -85,8 +85,9 @@ public class MenuSecours {
 
             if (choix == OPTIONS.length - 1) {
                 continuer = false;                       // Quitter
-            } else if (choix >= 0) {
-                message = Console.info(OPTIONS[choix][1] + " : a venir...");
+            } else if (choix == 0) {
+                new RechercheSecours(domaine).lancer();       // Trouver itinéraire
+                message = Console.info("Retour au menu secours");
             }
         }
     }

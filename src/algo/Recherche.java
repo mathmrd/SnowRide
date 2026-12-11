@@ -13,10 +13,15 @@ public class Recherche {
     private Domaine domaine;
     private List<Troncon> utilisables = new ArrayList<>();   // ouverts et utiles
     private boolean parTemps = false;   // false = distance, true = t   emps
+    private boolean pistesALEnvers = false;   // true = les secours peuvent remonter les pistes
 
+    public void setPistesALEnvers(boolean pistesALEnvers) {
+        this.pistesALEnvers = pistesALEnvers;
+    }
     public void setParTemps(boolean parTemps) {
         this.parTemps = parTemps;
     }
+
 
     // pour le DFS (p   lus long chemin)
     private List<Troncon> meilleurChemin;
@@ -101,10 +106,17 @@ public class Recherche {
 
             // on met à jour les voisins
             for (Troncon t : utilisables) {
-                if (t.getDepart().id != courant || interdits.contains(t)) {
+                if (interdits.contains(t)) {
                     continue;
                 }
-                int suivant = t.getArriver().id;
+                int suivant;
+                if (t.getDepart().id == courant) {
+                    suivant = t.getArriver().id;          // sens normal
+                } else if (pistesALEnvers && t instanceof Piste && t.getArriver().id == courant) {
+                    suivant = t.getDepart().id;           // on remonte la piste
+                } else {
+                    continue;                             // ce tronçon ne part pas d'ici
+                }
                 int nouvelle = dist[courant] + poids(t);
                 if (nouvelle < dist[suivant]) {
                     dist[suivant] = nouvelle;
@@ -239,7 +251,12 @@ public class Recherche {
         while (courant != depart.id) {
             Troncon t = precedent[courant];
             liste.addFirst(t);
-            courant = t.getDepart().id;
+            // on revient à l'autre bout du tronçon (marche aussi pour une piste prise à l'envers)
+            if (t.getArriver().id == courant) {
+                courant = t.getDepart().id;
+            } else {
+                courant = t.getArriver().id;
+            }
         }
         return new Chemin(depart, liste);
     }
