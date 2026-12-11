@@ -15,37 +15,120 @@ public class RechercheItineraire {
         this.domaine = domaine;
     }
 
+    private static final String[][] OPTIONS = {
+            {"1", "Le plus court"},
+            {"2", "Le moins d'etapes"},
+            {"3", "Le plus long"},
+            {"4", "Boucle de glisse"},
+            {"5", "Avec mes criteres"},
+            {"0", "Retour"}
+    };
+
+    // une phrase affichee en bas pour l'option surlignee
+    private static final String[] EXPLICATIONS = {
+            "Dijkstra : le moins de metres a skier",
+            "BFS : le moins de pistes et de remontees a enchainer",
+            "DFS : le trajet le plus long, sans repasser au meme endroit",
+            "Double Dijkstra : un aller jusqu'a un point de passage, puis un retour",
+            "Niveau des pistes, remontees a eviter, le plus rapide ou le plus court",
+            "Revenir a l'espace skieur"
+    };
+
+    private static final String[] DECOR = {
+            "          .       *          ",
+            "   o=====================o   ",
+            "        |         |          ",
+            "     .--+--.   .--+--.       ",
+            "     |[] []|   |[] []|       ",
+            "     '-----'   '-----'       ",
+            "    /\\     /\\      /\\        ",
+            "  _/  \\___/  \\____/  \\_      "};
+
+    private String titrePage = "ITINERAIRE";   // gros titre des ecrans (ITINERAIRE ou DECOUVERTE)
+    private int selection = 0;                // ligne surlignee du menu
+
     public void lancer() {
         String message = "";
         boolean continuer = true;
         while (continuer) {
-            Console.effacer();
-            System.out.println();
-            System.out.println("   === RECHERCHE D'ITINERAIRE ===");
-            System.out.println();
-            System.out.println("   1. Le plus court (distance de ski)      - Dijkstra");
-            System.out.println("   2. Le moins d'etapes                    - BFS");
-            System.out.println("   3. Le plus long (distance de ski)       - DFS");
-            System.out.println("   4. Boucle de glisse (aller et retour)   - double Dijkstra");
-            System.out.println("   5. Avec mes criteres (niveau, remontees, temps)");
-            System.out.println("   0. Retour");
-            System.out.println();
-            System.out.println("   " + message);
+            afficherMenu(message.isEmpty() ? Console.info(EXPLICATIONS[selection]) : message);
             message = "";
+            if (!Ecran.estUnTerminal()) Console.invite("Choix");   // IntelliJ : on tape puis Entree
 
-            String choix = Console.lire("Votre choix").trim();
-            if (choix.equals("0")) {
-                continuer = false;
-            } else if (choix.equals("1") || choix.equals("2") || choix.equals("3") || choix.equals("4")|| choix.equals("5")) {
-                rechercher(Integer.parseInt(choix));
-            }else {
-                message = "Choix invalide";
+            int choix = -1;              // l'option validee, -1 = aucune
+            switch (Clavier.lire()) {
+                case HAUT:
+                    selection = (selection + OPTIONS.length - 1) % OPTIONS.length;
+                    break;
+                case BAS:
+                    selection = (selection + 1) % OPTIONS.length;
+                    break;
+                case ENTREE:
+                    choix = selection;
+                    break;
+                case FIN:
+                    choix = OPTIONS.length - 1;          // pour le retour
+                    break;
+                default:
+                    // raccourci : la touche affichee devant l'option (1, 2, 3, 4, 5, 0)
+                    for (int i = 0; i < OPTIONS.length; i++) {
+                        if (OPTIONS[i][0].charAt(0) == Clavier.caractere) {
+                            selection = i;
+                            choix = i;
+                        }
+                    }
+                    if (choix == -1) message = Console.erreur("Touche inconnue");
+            }
+
+            if (choix == OPTIONS.length - 1) {
+                continuer = false;                       // Retour
+            } else if (choix >= 0) {
+                rechercher(choix + 1);                   // 1 a 5
             }
         }
     }
 
+    private void afficherMenu(String message) {
+        Console.dimensions();
+        int largCadre = 46;
+        int hautCadre = Console.hauteurCadre(OPTIONS.length);
+        int hauteur = TitreBloc.HAUTEUR + 3 + Math.max(DECOR.length, hautCadre);
+        Toile t = new Toile(Console.LARGEUR, hauteur);
+
+        // le titre et le sous-titre
+        String titre = "ITINERAIRE";
+        TitreBloc.dessiner(t, (Console.LARGEUR - TitreBloc.largeur(titre)) / 2, 0, titre, TitreBloc.CYAN);
+        String sousTitre = "~~  Ou voulez-vous aller ? Choisissez votre facon de glisser  ~~";
+        t.ecrire((Console.LARGEUR - sousTitre.length()) / 2, TitreBloc.HAUTEUR + 1, Console.CYAN, sousTitre);
+
+        // le decor a gauche et le menu a droite, cote a cote
+        int largDecor = 0;
+        for (String l : DECOR) largDecor = Math.max(largDecor, l.length());
+        int largTotale = largDecor + 4 + largCadre;
+        int x = (Console.LARGEUR - largTotale) / 2;
+        int y = TitreBloc.HAUTEUR + 3;
+        t.dessiner(x, y, Console.CYAN, DECOR);
+        Console.cadre(t, x + largDecor + 4, y, largCadre, Console.CYAN,
+                "RECHERCHE D'ITINERAIRE", OPTIONS, selection);
+
+        Console.ecran(t, message);
+    }
+
+    /** Gros titre + sous-titre, comme en haut du menu skieur (a afficher apres Console.effacer()). */
+    private void entete(String sousTitre) {
+        Console.dimensions();
+        Toile t = new Toile(Console.LARGEUR, TitreBloc.HAUTEUR + 2);
+        TitreBloc.dessiner(t, (Console.LARGEUR - TitreBloc.largeur(titrePage)) / 2, 0, titrePage, TitreBloc.CYAN);
+        String texte = "~~  " + sousTitre + "  ~~";
+        t.ecrire((Console.LARGEUR - texte.length()) / 2, TitreBloc.HAUTEUR + 1, Console.CYAN, texte);
+        t.afficher();
+        System.out.println();
+    }
+
     /** Pose les questions à l'usager et remplit ses critères. */
     private Criteres demanderCriteres() {
+        Console.effacer();
+        entete("Vos criteres");
         Criteres c = new Criteres();
 
         String niveau = Console.lire("Piste la plus dure acceptee (0 noire, 1 rouge, 2 bleue, 3 verte)").trim();
@@ -84,7 +167,7 @@ public class RechercheItineraire {
         if (arrivee == null) return;
 
         Console.effacer();
-        System.out.println();
+        entete("Votre itineraire");
         if (choix != 4 && depart.id == arrivee.id) {      // pour la boucle, c'est permis
             System.out.println("   Le depart et l'arrivee sont identiques.");
             pause();
@@ -178,13 +261,14 @@ public class RechercheItineraire {
      * tous les parcours possibles, un par ligne (sommets traverses + distance).
      */
     public void lancerDecouverte() {
+        titrePage = "DECOUVERTE";
         Sommet depart = demanderSommet("Parcours decouverte : depart");
         if (depart == null) return;
         Sommet arrivee = demanderSommet("Parcours decouverte : arrivee");
         if (arrivee == null) return;
 
         Console.effacer();
-        System.out.println();
+        entete("Tous les parcours possibles");
         if (depart.id == arrivee.id) {
             System.out.println("   Le depart et l'arrivee sont identiques.");
             pause();
@@ -231,19 +315,26 @@ public class RechercheItineraire {
 
 
     /** Affiche la liste des sommets et renvoie celui choisi (null si on annule avec 0). */
+    /** Affiche la liste des sommets (sur deux colonnes) et renvoie celui choisi (null si on annule avec 0). */
     private Sommet demanderSommet(String question) {
         String erreur = "";
         while (true) {
             Console.effacer();
-            System.out.println();
-            System.out.println("   === " + question + " ===");
-            System.out.println();
-            for (int i = 1; i <= domaine.getSommets().size(); i++) {
-                System.out.println("   " + i + ". " + domaine.getSommets().get(i).nom);
+            entete(question);
+
+            int n = domaine.getSommets().size();
+            int moitie = (n + 1) / 2;
+            String marge = " ".repeat(Math.max(0, (Console.LARGEUR - 64) / 2));
+            for (int i = 1; i <= moitie; i++) {
+                String ligne = marge + cellule(i);
+                if (i + moitie <= n) {
+                    ligne = ligne + cellule(i + moitie);
+                }
+                System.out.println(ligne);
             }
-            System.out.println("   0. Annuler");
+            System.out.println(marge + Console.c(Console.GRAS + Console.ROUGE, "[ 0] ") + Console.c(Console.BLANC, "Annuler"));
             System.out.println();
-            System.out.println("   " + erreur);
+            System.out.println(marge + erreur);
 
             String saisie = Console.lire("Numero du sommet").trim();
             try {
@@ -258,8 +349,15 @@ public class RechercheItineraire {
             } catch (NumberFormatException e) {
                 // on retombe sur le message d'erreur
             }
-            erreur = "Numero invalide";
+            erreur = Console.erreur("Numero invalide");
         }
+    }
+
+    /** Une case de la liste : "[12] Sommet_12". */
+    private String cellule(int numero) {
+        String nom = domaine.getSommets().get(numero).nom;
+        return Console.c(Console.GRAS + Console.JAUNE, String.format("[%2d] ", numero))
+                + Console.c(Console.BLANC, String.format("%-26s", nom));
     }
 
     private void pause() {
