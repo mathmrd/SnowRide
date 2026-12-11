@@ -20,6 +20,69 @@ public class MenuAdministrateur {
         this.domaine = domaine;
     }
 
+    // transforme le numero de couleur d'une piste en mot
+    private String nom_couleur(int couleur) {
+        if (couleur == 0) return "Noire";
+        if (couleur == 1) return "Rouge";
+        if (couleur == 2) return "Bleue";
+        return "Verte";
+    }
+
+    // transforme le numero de type d'une remontee en mot
+    private String nom_type(int type) {
+        if (type == 0) return "Telepherique";
+        if (type == 1) return "Telesiege";
+        return "Tire-fesse";
+    }
+
+    // affiche les informations du domaine : une "page" par categorie, alignees en colonnes
+    private void afficher_infos() {
+        String tab = "\t\t\t\t\t\t";
+
+        // page 1 : la station et les sommets
+        Console.effacer();
+        for (int i = 0; i < 6; i++) {
+            System.out.println();
+        }
+        System.out.println(tab + "\t=== STATION : " + domaine.getNomStation() + " ===\n");
+
+        System.out.println(tab + "\t=== SOMMETS (" + domaine.getSommets().size() + ") ===\n");
+        for (Sommet s : domaine.getSommets().values()) {
+            System.out.printf(tab + "Sommet n°%-3d | %s%n", s.id, s.nom);
+        }
+        System.out.println();
+        System.out.println(tab + "Appuyez sur une touche pour voir les pistes...");
+        Clavier.lire();
+
+        // page 2 : les pistes
+        Console.effacer();
+        for (int i = 0; i < 6; i++) {
+            System.out.println();
+        }
+        System.out.println(tab + "\t\t=== PISTES (" + domaine.getPistes().size() + ") ===\n");
+        for (Piste p : domaine.getPistes()) {
+            System.out.printf(tab + "Piste n°%-3d | %-22s | %-6s | %5d m%n",
+                    p.getId(), p.getNom(), nom_couleur(p.getCouleur()), p.getLongueur());
+        }
+        System.out.println();
+        System.out.println(tab + "Appuyez sur une touche pour voir les remontees...");
+        Clavier.lire();
+
+        // page 3 : les remontees
+        Console.effacer();
+        for (int i = 0; i < 6; i++) {
+            System.out.println();
+        }
+        System.out.println(tab + "\t\t=== REMONTEES (" + domaine.getRemontees().size() + ") ===\n");
+        for (Remonte r : domaine.getRemontees()) {
+            System.out.printf(tab + "Remontee n°%-3d | %-22s | %-12s | capacite %4d%n",
+                    r.getId(), r.getNom(), nom_type(r.getType()), r.getCapacite());
+        }
+        System.out.println();
+        System.out.println(tab + "Appuyez sur une touche pour revenir au menu...");
+        Clavier.lire();
+    }
+
     //affichage pour l'ouverture et fermeture des pistes
 
     public void gerer_piste() {
@@ -218,9 +281,10 @@ public void gerer_remonte() {
     }
 
     private static final String[][] OPTIONS = {
-            {"1", "Ouverture / Fermeture piste"},
-            {"2", "Ouverture / Fermeture remonté"},
-            {"3", "Sauvegarde"},
+            {"1", "Informations du domaine"},
+            {"2", "Ouverture / Fermeture piste"},
+            {"3", "Ouverture / Fermeture remonté"},
+            {"4", "Sauvegarde"},
             {"0", "Quitter (retour menu principal)"}
     };
 
@@ -277,12 +341,15 @@ public void gerer_remonte() {
                 continuer = false;
             }
             else if(choix == 0){
-                gerer_piste();
+                afficher_infos();
             }
             else if(choix == 1){
+                gerer_piste();
+            }
+            else if(choix == 2){
                 gerer_remonte();
             }
-            else if (choix == 2) {
+            else if (choix == 3) {
                 try {
                     domaine.sauvegarde();
                     message = Console.succes("Sauvegarde effectuee");
@@ -297,7 +364,7 @@ public void gerer_remonte() {
     private String aide() {
         return Console.c(Console.BLANC, Ecran.estUnTerminal()
                 ? "Fleches haut / bas pour choisir, Entree pour valider"
-                : "z = monter, s = descendre, Entree = valider (ou tapez 1, 2, 3, 0)");
+                : "z = monter, s = descendre, Entree = valider (ou tapez 1, 2, 3, 4, 0)");
     }
 
     private void afficher(String message) {
