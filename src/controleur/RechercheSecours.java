@@ -9,23 +9,27 @@ import vue.*;
 import java.util.*;
 
 /**
- * Itinéraire des secours en motoneige : depuis un poste de secours jusqu'au lieu d'un accident.
- * La motoneige ne prend pas les remontées mais peut remonter les pistes.
- * Même présentation que la recherche d'itinéraire des skieurs (gros titre, liste sur deux colonnes).
+ * Itineraire des secours en motoneige, d'un poste de secours jusqu'a l'accident.
+ * La motoneige prend pas les remontees mais elle peut remonter les pistes.
  */
 public class RechercheSecours {
-    // numéros des sommets où se trouvent les postes de secours
+    // les 2 sommets ou il y a un poste de secours
     private static final int POSTE_1 = 9;
     private static final int POSTE_2 = 14;
-    // vitesse moyenne d'une motoneige sur piste : environ 30 km/h, soit 8 m/s
+    // une motoneige roule a environ 30 km/h donc ~8 m/s
     private static final int VITESSE_MOTONEIGE = 8;
 
     private Domaine domaine;
 
+    /** @param domaine le domaine ou se trouve l'accident */
     public RechercheSecours(Domaine domaine) {
         this.domaine = domaine;
     }
 
+    /**
+     * Demande le poste et le lieu de l'accident puis lance Dijkstra :
+     * pas de remontees (toutes interdites) et pistes remontables a l'envers.
+     */
     public void lancer() {
         Sommet poste = demanderPoste();
         if (poste == null) {
@@ -37,16 +41,19 @@ public class RechercheSecours {
         }
 
         Recherche r = new Recherche(domaine);
-        r.setPistesALEnvers(true);           // la motoneige peut remonter les pistes
+        r.setPistesALEnvers(true);           // elle peut remonter les pistes
 
-        // la motoneige ne prend aucune remontée : elles sont toutes interdites
+        // et elle prend aucune remontee donc on les interdit toutes
         List<Troncon> interdits = new ArrayList<Troncon>(domaine.getRemontees());
 
         Chemin chemin = r.dijkstra(poste, accident, interdits);
         afficher(poste, accident, chemin);
     }
 
-    /** Gros titre SECOURS en rouge + sous-titre (à afficher après Console.effacer()). */
+    /**
+     * Gros titre SECOURS en rouge + un sous-titre (apres Console.effacer()).
+     * @param sousTitre le texte sous le titre
+     */
     private void entete(String sousTitre) {
         Console.dimensions();
         Toile t = new Toile(Console.LARGEUR, TitreBloc.HAUTEUR + 2);
@@ -58,7 +65,10 @@ public class RechercheSecours {
         System.out.println();
     }
 
-    /** Demande de quel poste partent les secours (null si on annule avec 0). */
+    /**
+     * Demande de quel poste partent les secours.
+     * @return le poste, ou null si on tape 0
+     */
     private Sommet demanderPoste() {
         String erreur = "";
         while (true) {
@@ -82,7 +92,10 @@ public class RechercheSecours {
         }
     }
 
-    /** Affiche les sommets sur deux colonnes et renvoie celui de l'accident (null si on annule avec 0). */
+    /**
+     * Affiche les sommets sur 2 colonnes et demande ou est l'accident.
+     * @return le sommet de l'accident, ou null si on tape 0
+     */
     private Sommet demanderAccident() {
         String erreur = "";
         while (true) {
@@ -114,20 +127,28 @@ public class RechercheSecours {
                     return s;
                 }
             } catch (NumberFormatException e) {
-                // l'usager n'a pas tapé un nombre : on retombe sur le message d'erreur
+                // c'est pas un nombre, on redemande
             }
             erreur = Console.erreur("Numero invalide");
         }
     }
 
-    /** Une case de la liste : "[12] Sommet_12". */
+    /**
+     * @param numero numero du sommet
+     * @return la case de la liste, ex "[12] Sommet_12"
+     */
     private String cellule(int numero) {
         String nom = domaine.getSommets().get(numero).nom;
         return Console.c(Console.GRAS + Console.JAUNE, String.format("[%2d] ", numero))
                 + Console.c(Console.BLANC, String.format("%-26s", nom));
     }
 
-    /** Affiche le trajet des secours, étape par étape, puis la distance et le temps. */
+    /**
+     * Affiche le trajet des secours etape par etape, puis la distance et le temps.
+     * @param poste le poste de depart
+     * @param accident le lieu de l'accident
+     * @param chemin le chemin trouve (null si y en a pas)
+     */
     private void afficher(Sommet poste, Sommet accident, Chemin chemin) {
         Console.effacer();
         entete("Itineraire des secours");
@@ -139,16 +160,16 @@ public class RechercheSecours {
         } else if (chemin.getTroncons().isEmpty()) {
             System.out.println("   L'accident est au poste de secours.");
         } else {
-            Sommet position = poste;     // où sont les secours en ce moment
+            Sommet position = poste;     // ou sont les secours a cette etape
             int numero = 1;
             for (Troncon t : chemin.getTroncons()) {
                 String sens;
                 if (t.getDepart() == position) {
                     position = t.getArriver();
-                    sens = "";                              // on descend la piste
+                    sens = "";                              // sens normal
                 } else {
                     position = t.getDepart();
-                    sens = "  (remontee en motoneige)";     // on la prend à l'envers
+                    sens = "  (remontee en motoneige)";     // piste prise a l'envers
                 }
                 System.out.println("   " + numero + ". " + t.getNom() + " -> " + position.nom + sens);
                 numero = numero + 1;

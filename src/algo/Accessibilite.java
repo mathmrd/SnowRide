@@ -3,13 +3,13 @@ package algo;
 import modele.*;
 import java.util.*;
 
-/*
-    ici permet de savoir quand on ferme une piste
-    les repercutions que ca peut avoir dans le domaine
+/**
+ * Sert a voir ce que ca change quand on ferme une piste ou une remontee :
+ * quels troncons deviennent inutiles pour le reste du domaine.
  */
 public class Accessibilite {
 
-    private static final int BASE = 1;     // le sommet 1 (ESF) est la base
+    private static final int BASE = 1;     // le sommet 1 (l'ESF), c'est la base
 
     /**
      parcours en largeur (BFS) depuis la base(sommet 1)(ESF)
@@ -28,7 +28,7 @@ public class Accessibilite {
 
             for (Troncon t : domaine.getTroncons()) {
                 if (!t.is_ouvert()) {
-                    continue;                      // un troncon ferme on passe
+                    continue;                      // ferme, on le saute
                 }
 
                 int origine, cible;
@@ -36,7 +36,7 @@ public class Accessibilite {
                     origine = t.getDepart().id;
                     cible = t.getArriver().id;
                 } else {
-                    origine = t.getArriver().id;   // a l envers
+                    origine = t.getArriver().id;   // on prend la fleche a l'envers
                     cible = t.getDepart().id;
                 }
 
@@ -50,8 +50,14 @@ public class Accessibilite {
     }
 
 
-     //renvoie les troncons qui sont ouvert mais qui ne serve plus a rien
 
+    /**
+     * Cherche les troncons ouverts qui servent plus a rien a cause des fermetures :
+     * soit on peut plus y aller depuis la base, soit apres on peut plus revenir a la base.
+     * On fait 2 BFS : un dans le sens des fleches et un a l'envers.
+     * @param domaine le domaine
+     * @return la liste des troncons inutilisables
+     */
     public static List<Troncon> inutilisables(Domaine domaine) {
         boolean[] aller = parcours(domaine, true);
         boolean[] retour = parcours(domaine, false);

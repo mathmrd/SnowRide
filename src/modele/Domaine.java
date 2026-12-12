@@ -7,11 +7,25 @@ import java.io.FileWriter;
 import java.io.PrintWriter;
 
 
+/**
+ * Le domaine skiable = notre graphe.
+ * Il contient les sommets (dans une HashMap, cle = id) et tous les troncons (pistes + remontees).
+ * Il est charge depuis un fichier texte (voir le constructeur pour le format).
+ */
 public class Domaine {
     private String nomStation;
     private HashMap<Integer, Sommet> l_sommets;
     private List<Troncon> l_troncons; // contient les pistes et les remontées
 
+    /**
+     * Lit le fichier du domaine. Format :
+     * ligne 1 le nom de la station, puis le nb de sommets et une ligne "id;nom" par sommet,
+     * puis le nb de pistes et "depart;arrivee;id;nom;couleur;longueur;ouvert",
+     * puis le nb de remontees et "depart;arrivee;id;nom;type;capacite;ouvert".
+     * La colonne ouvert (1 ou 0) est pas obligatoire.
+     * @param ficName chemin du fichier, ex "src/AURON.txt"
+     * @throws IOException si on arrive pas a lire le fichier
+     */
     public Domaine(String ficName) throws IOException {
         l_sommets = new HashMap<>();
         l_troncons = new ArrayList<>();
@@ -80,14 +94,17 @@ public class Domaine {
         scanner.close();
     }
 
+    /** @return le nom de la station */
     public String getNomStation() {
         return nomStation;
     }
 
+    /** @return les sommets, rangés par leur id */
     public HashMap<Integer, Sommet> getSommets() {
         return l_sommets;
     }
 
+    /** @return seulement les pistes du domaine */
     public List<Piste> getPistes() {
         List<Piste> pistes = new ArrayList<>();
         for (Troncon t : l_troncons) {
@@ -103,6 +120,7 @@ public class Domaine {
         return l_troncons;
     }
 
+    /** @return seulement les remontees du domaine */
     public List<Remonte> getRemontees() {
         List<Remonte> remontees = new ArrayList<>();
         for (Troncon t : l_troncons) {
@@ -113,6 +131,10 @@ public class Domaine {
         return remontees;
     }
 
+    /**
+     * Reecrit le fichier avec l'etat actuel (pour garder les ouvertures/fermetures).
+     * @throws IOException si l'ecriture rate
+     */
     public void sauvegarde() throws IOException {
 
         PrintWriter ecrivain = new PrintWriter(new FileWriter("src/AURON.txt"));

@@ -2,11 +2,12 @@ package controleur;
 
 import vue.*;
 import modele.Domaine;
-// Menu Secours : on y accède en tapant "S" à la place du mot de passe administrateur.
 
+/** Menu des secours, on y accede en tapant "S" a la place du mot de passe admin. */
 public class MenuSecours {
     private Domaine domaine;
 
+    /** @param domaine le domaine ou on cherche les itineraires des secours */
     public MenuSecours(Domaine domaine) {
         this.domaine = domaine;
     }
@@ -40,17 +41,18 @@ public class MenuSecours {
             "   /o|  |o\\",
             "   `-'  `-'"};
 
-    private int selection = 0;   // ligne surlignée
+    private int selection = 0;   // ligne en surbrillance
 
+    /** Affiche le menu secours et lance la recherche si on choisit "Trouver itineraire". */
     public void lancer() {
         String message = "";
         boolean continuer = true;
         while (continuer) {
             afficher(message.isEmpty() ? aide() : message);
             message = "";
-            if (!Ecran.estUnTerminal()) Console.invite("Choix secours");   // IntelliJ : on tape puis Entree
+            if (!Ecran.estUnTerminal()) Console.invite("Choix secours");   // dans IntelliJ on tape puis Entree
 
-            int choix = -1;              // l'option validée, -1 = aucune
+            int choix = -1;              // -1 = rien choisi pour l'instant
             switch (Clavier.lire()) {
                 case HAUT:
                     if (selection == 0) {
@@ -70,10 +72,10 @@ public class MenuSecours {
                     choix = selection;
                     break;
                 case FIN:
-                    choix = OPTIONS.length - 1;          // Quitter
+                    choix = OPTIONS.length - 1;
                     break;
                 default:
-                    // raccourci : la touche affichée devant l'option (1, 0)
+                    // on peut aussi taper directement le numero
                     for (int i = 0; i < OPTIONS.length; i++) {
                         if (OPTIONS[i][0].charAt(0) == Clavier.caractere) {
                             selection = i;
@@ -84,15 +86,15 @@ public class MenuSecours {
             }
 
             if (choix == OPTIONS.length - 1) {
-                continuer = false;                       // Quitter
+                continuer = false;
             } else if (choix == 0) {
-                new RechercheSecours(domaine).lancer();       // Trouver itinéraire
+                new RechercheSecours(domaine).lancer();
                 message = Console.info("Retour au menu secours");
             }
         }
     }
 
-    /** Rappel des touches, affiché quand il n'y a pas d'autre message. */
+    /** @return le rappel des touches, affiche quand y a pas d'autre message */
     private String aide() {
         return Console.c(Console.BLANC, Ecran.estUnTerminal()
                 ? "Fleches haut / bas pour choisir, Entree pour valider"
@@ -106,13 +108,12 @@ public class MenuSecours {
         int hauteur = TitreBloc.HAUTEUR + 3 + Math.max(DECOR.length, hautCadre);
         Toile t = new Toile(Console.LARGEUR, hauteur);
 
-        // le titre et le sous-titre
         String titre = "SECOURS";
         TitreBloc.dessiner(t, (Console.LARGEUR - TitreBloc.largeur(titre)) / 2, 0, titre, TitreBloc.ROUGE);
         String sousTitre = "!!  Menu reserve aux urgences  !!";
         t.ecrire((Console.LARGEUR - sousTitre.length()) / 2, TitreBloc.HAUTEUR + 1, Console.ROUGE, sousTitre);
 
-        // le décor à gauche et le menu à droite, côte à côte
+        // decor a gauche, menu a droite
         int largDecor = 0;
         for (String l : DECOR) largDecor = Math.max(largDecor, l.length());
         int largTotale = largDecor + 4 + largCadre;

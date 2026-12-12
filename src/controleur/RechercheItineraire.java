@@ -5,12 +5,16 @@ import algo.*;
 import vue.*;
 import java.util.*;
 
-//partie juste pour l'affichage et appel des différents algos pour l'interface utilisateur
 
+/**
+ * Partie affichage de la recherche d'itineraire pour l'usager :
+ * on pose les questions, on appelle les algos de Recherche et on affiche le resultat.
+ */
 public class RechercheItineraire {
 
     private Domaine domaine;
 
+    /** @param domaine le domaine ou on cherche */
     public RechercheItineraire(Domaine domaine) {
         this.domaine = domaine;
     }
@@ -24,7 +28,7 @@ public class RechercheItineraire {
             {"0", "Retour"}
     };
 
-    // une phrase affichee en bas pour l'option surlignee
+    // petite phrase d'explication pour l'option en surbrillance
     private static final String[] EXPLICATIONS = {
             "Dijkstra : le moins de metres a skier",
             "BFS : le moins de pistes et de remontees a enchainer",
@@ -44,18 +48,19 @@ public class RechercheItineraire {
             "    /\\     /\\      /\\        ",
             "  _/  \\___/  \\____/  \\_      "};
 
-    private String titrePage = "ITINERAIRE";   // gros titre des ecrans (ITINERAIRE ou DECOUVERTE)
-    private int selection = 0;                // ligne surlignee du menu
+    private String titrePage = "ITINERAIRE";   // ITINERAIRE ou DECOUVERTE
+    private int selection = 0;                // ligne en surbrillance
 
+    /** Menu des types de recherche (plus court, moins d'etapes, plus long, boucle, criteres). */
     public void lancer() {
         String message = "";
         boolean continuer = true;
         while (continuer) {
             afficherMenu(message.isEmpty() ? Console.info(EXPLICATIONS[selection]) : message);
             message = "";
-            if (!Ecran.estUnTerminal()) Console.invite("Choix");   // IntelliJ : on tape puis Entree
+            if (!Ecran.estUnTerminal()) Console.invite("Choix");   // dans IntelliJ on tape puis Entree
 
-            int choix = -1;              // l'option validee, -1 = aucune
+            int choix = -1;              // -1 = rien choisi pour l'instant
             switch (Clavier.lire()) {
                 case HAUT:
                     selection = (selection + OPTIONS.length - 1) % OPTIONS.length;
@@ -67,10 +72,10 @@ public class RechercheItineraire {
                     choix = selection;
                     break;
                 case FIN:
-                    choix = OPTIONS.length - 1;          // pour le retour
+                    choix = OPTIONS.length - 1;
                     break;
                 default:
-                    // raccourci : la touche affichee devant l'option (1, 2, 3, 4, 5, 0)
+                    // on peut aussi taper directement le numero
                     for (int i = 0; i < OPTIONS.length; i++) {
                         if (OPTIONS[i][0].charAt(0) == Clavier.caractere) {
                             selection = i;
@@ -81,9 +86,9 @@ public class RechercheItineraire {
             }
 
             if (choix == OPTIONS.length - 1) {
-                continuer = false;                       // Retour
+                continuer = false;
             } else if (choix >= 0) {
-                rechercher(choix + 1);                   // 1 a 5
+                rechercher(choix + 1);                   // les options 1 a 5
             }
         }
     }
@@ -95,13 +100,12 @@ public class RechercheItineraire {
         int hauteur = TitreBloc.HAUTEUR + 3 + Math.max(DECOR.length, hautCadre);
         Toile t = new Toile(Console.LARGEUR, hauteur);
 
-        // le titre et le sous-titre
         String titre = "ITINERAIRE";
         TitreBloc.dessiner(t, (Console.LARGEUR - TitreBloc.largeur(titre)) / 2, 0, titre, TitreBloc.CYAN);
         String sousTitre = "~~  Ou voulez-vous aller ? Choisissez votre facon de glisser  ~~";
         t.ecrire((Console.LARGEUR - sousTitre.length()) / 2, TitreBloc.HAUTEUR + 1, Console.CYAN, sousTitre);
 
-        // le decor a gauche et le menu a droite, cote a cote
+        // decor a gauche, menu a droite
         int largDecor = 0;
         for (String l : DECOR) largDecor = Math.max(largDecor, l.length());
         int largTotale = largDecor + 4 + largCadre;
@@ -114,7 +118,10 @@ public class RechercheItineraire {
         Console.ecran(t, message);
     }
 
-    /** Gros titre + sous-titre, comme en haut du menu skieur (a afficher apres Console.effacer()). */
+    /**
+     * Affiche le gros titre et un sous-titre (a appeler apres Console.effacer()).
+     * @param sousTitre le texte sous le titre
+     */
     private void entete(String sousTitre) {
         Console.dimensions();
         Toile t = new Toile(Console.LARGEUR, TitreBloc.HAUTEUR + 2);
@@ -125,7 +132,10 @@ public class RechercheItineraire {
         System.out.println();
     }
 
-    /** Pose les questions à l'usager et remplit ses critères. */
+    /**
+     * Pose les questions a l'usager (couleur max, remontees, court ou rapide).
+     * @return ses criteres
+     */
     private Criteres demanderCriteres() {
         Console.effacer();
         entete("Vos criteres");
@@ -144,10 +154,13 @@ public class RechercheItineraire {
         return c;
     }
 
-    /** Demande le départ et l'arrivée, lance l'algorithme et affiche le résultat. */
+    /**
+     * Demande le depart et l'arrivee, lance le bon algo et affiche le resultat.
+     * @param choix l'option du menu (1 a 5)
+     */
     private void rechercher(int choix) {
         Sommet depart;
-        Sommet passage = null;      // seulement pour la boucle
+        Sommet passage = null;      // sert que pour la boucle
         Sommet arrivee;
         Criteres criteres = null;
         if (choix == 5) {
@@ -168,7 +181,7 @@ public class RechercheItineraire {
 
         Console.effacer();
         entete("Votre itineraire");
-        if (choix != 4 && depart.id == arrivee.id) {      // pour la boucle, c'est permis
+        if (choix != 4 && depart.id == arrivee.id) {      // sauf pour la boucle ou c'est normal
             System.out.println("   Le depart et l'arrivee sont identiques.");
             pause();
             return;
@@ -180,7 +193,7 @@ public class RechercheItineraire {
             return;
         }
 
-        Recherche recherche = new Recherche(domaine);   // tient compte des pistes/remontees fermees
+        Recherche recherche = new Recherche(domaine);   // les troncons fermes sont deja enleves
 
         if (choix == 4) {
             Chemin[] boucle = recherche.boucle(depart, passage, arrivee);
@@ -228,7 +241,10 @@ public class RechercheItineraire {
         pause();
     }
 
-    /** Affiche les étapes une par une, puis le résumé. */
+    /**
+     * Affiche les etapes une par une puis le resume (distance, temps...).
+     * @param chemin le chemin a afficher
+     */
     private void afficherChemin(Chemin chemin) {
         int numero = 1;
         for (Troncon t : chemin.getTroncons()) {
@@ -257,8 +273,8 @@ public class RechercheItineraire {
 
 
     /**
-     * Parcours decouverte : on choisit un depart et une arrivee, et on affiche
-     * tous les parcours possibles, un par ligne (sommets traverses + distance).
+     * Parcours decouverte : on choisit un depart et une arrivee et on affiche
+     * tous les parcours possibles, un par ligne.
      */
     public void lancerDecouverte() {
         titrePage = "DECOUVERTE";
@@ -275,7 +291,7 @@ public class RechercheItineraire {
             return;
         }
 
-        Recherche recherche = new Recherche(domaine);   // tient compte des pistes/remontees fermees
+        Recherche recherche = new Recherche(domaine);   // les troncons fermes sont deja enleves
         List<Chemin> chemins = recherche.tousLesChemins(depart, arrivee);
 
         System.out.println("   === PARCOURS POSSIBLES : " + depart.nom + " -> " + arrivee.nom + " ===");
@@ -297,9 +313,10 @@ public class RechercheItineraire {
     }
 
     /**
-     * Les sommets traverses sur une ligne, avec la longueur de chaque piste sur la fleche :
-     * A -200m-> B -remontee-> C ...
-     * (il peut y avoir 2 pistes entre les memes sommets : la longueur permet de les distinguer)
+     * Met le chemin sur une ligne : A -200m-> B -remontee-> C ...
+     * On met la longueur car il peut y avoir 2 pistes entre les memes sommets.
+     * @param chemin le chemin
+     * @return la ligne
      */
     private String ligneSommets(Chemin chemin) {
         String ligne = chemin.getDepart().nom;
@@ -314,8 +331,11 @@ public class RechercheItineraire {
     }
 
 
-    /** Affiche la liste des sommets et renvoie celui choisi (null si on annule avec 0). */
-    /** Affiche la liste des sommets (sur deux colonnes) et renvoie celui choisi (null si on annule avec 0). */
+    /**
+     * Affiche les sommets sur 2 colonnes et demande d'en choisir un.
+     * @param question la question affichee
+     * @return le sommet choisi, ou null si on tape 0
+     */
     private Sommet demanderSommet(String question) {
         String erreur = "";
         while (true) {
@@ -347,13 +367,16 @@ public class RechercheItineraire {
                     return s;
                 }
             } catch (NumberFormatException e) {
-                // on retombe sur le message d'erreur
+                // c'est pas un nombre, on redemande
             }
             erreur = Console.erreur("Numero invalide");
         }
     }
 
-    /** Une case de la liste : "[12] Sommet_12". */
+    /**
+     * @param numero numero du sommet
+     * @return la case de la liste, ex "[12] Sommet_12"
+     */
     private String cellule(int numero) {
         String nom = domaine.getSommets().get(numero).nom;
         return Console.c(Console.GRAS + Console.JAUNE, String.format("[%2d] ", numero))

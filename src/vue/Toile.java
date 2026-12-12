@@ -1,9 +1,9 @@
 package vue;
 
 /**
- * Une "toile" de caractères : on y pose des dessins ASCII à des positions (x, y),
- * chacun avec sa couleur, puis on affiche le tout d'un coup.
- * Les espaces d'un dessin sont transparents (ils n'effacent pas ce qui est dessous).
+ * Une toile de caracteres : on pose des dessins ASCII en (x, y) avec une couleur,
+ * puis on affiche tout d'un coup.
+ * Les espaces d'un dessin sont transparents (ils effacent pas ce qu'il y a dessous).
  */
 public class Toile {
 
@@ -12,6 +12,11 @@ public class Toile {
     private final char[][] cases;
     private final String[][] couleurs;
 
+    /**
+     * Cree une toile vide.
+     * @param largeur nb de colonnes
+     * @param hauteur nb de lignes
+     */
     public Toile(int largeur, int hauteur) {
         this.largeur = largeur;
         this.hauteur = hauteur;
@@ -28,7 +33,7 @@ public class Toile {
     public int getLargeur() { return largeur; }
     public int getHauteur() { return hauteur; }
 
-    /** Pose un caractère (ignoré s'il sort de la toile). */
+    /** Pose un caractere en (x, y) avec sa couleur (rien si ca sort de la toile). */
     public void poser(int x, int y, char ch, String couleur) {
         if (x >= 0 && x < largeur && y >= 0 && y < hauteur) {
             cases[y][x] = ch;
@@ -36,7 +41,7 @@ public class Toile {
         }
     }
 
-    /** Pose un dessin de plusieurs lignes ; les espaces sont transparents. */
+    /** Pose un dessin de plusieurs lignes, les espaces sont transparents. */
     public void dessiner(int x, int y, String couleur, String... lignes) {
         for (int i = 0; i < lignes.length; i++) {
             for (int j = 0; j < lignes[i].length(); j++) {
@@ -46,25 +51,25 @@ public class Toile {
         }
     }
 
-    /** Pose un texte en remplaçant aussi ce qui est dessous (les espaces effacent). */
+    /** Ecrit un texte en effacant ce qu'il y a dessous (meme les espaces). */
     public void ecrire(int x, int y, String couleur, String texte) {
         for (int j = 0; j < texte.length(); j++) {
             poser(x + j, y, texte.charAt(j), couleur);
         }
     }
 
-    /** true si la case est encore vide. */
+    /** @return true si la case (x, y) est encore vide */
     public boolean estVide(int x, int y) {
         return x >= 0 && x < largeur && y >= 0 && y < hauteur && cases[y][x] == ' ';
     }
 
-    /** Affiche la toile dans la console. */
+    /** Affiche toute la toile dans la console. */
     public void afficher() {
         for (int y = 0; y < hauteur; y++) {
             StringBuilder sb = new StringBuilder();
             String courante = "";
             for (int x = 0; x < largeur; x++) {
-                // un espace n'a pas de couleur, sauf s'il est surligné (fond coloré)
+                // un espace a pas de couleur sauf s'il est en surbrillance
                 String coul = cases[y][x] == ' ' && !Console.SURLIGNE.equals(couleurs[y][x])
                         ? "" : couleurs[y][x];
                 if (Console.COULEURS && !coul.equals(courante)) {

@@ -9,18 +9,22 @@ import java.util.*;
 
 
 /**
- * Menu des gestionnaires du domaine skiable (accès protégé par mot de passe).
- * "Quitter" ramène au menu utilisateur.
+ * Menu des gestionnaires du domaine (il faut le mot de passe).
+ * Ils peuvent voir les infos, ouvrir/fermer des pistes et remontees, et sauvegarder.
  */
 public class MenuAdministrateur {
 
     Domaine domaine;
 
+    /** @param domaine le domaine que l'admin gere */
     public MenuAdministrateur(Domaine domaine){
         this.domaine = domaine;
     }
 
-    // transforme le numero de couleur d'une piste en mot
+    /**
+     * @param couleur numero de la couleur (0 a 3)
+     * @return la couleur en mot, ex "rouge"
+     */
     private String nom_couleur(int couleur) {
         if (couleur == 0) return "Noire";
         if (couleur == 1) return "Rouge";
@@ -28,18 +32,21 @@ public class MenuAdministrateur {
         return "Verte";
     }
 
-    // transforme le numero de type d'une remontee en mot
+    /**
+     * @param type numero du type (0 a 2)
+     * @return le type en mot, ex "telesiege"
+     */
     private String nom_type(int type) {
         if (type == 0) return "Telepherique";
         if (type == 1) return "Telesiege";
         return "Tire-fesse";
     }
 
-    // affiche les informations du domaine : une "page" par categorie, alignees en colonnes
+    /** Affiche les infos du domaine, une page pour les sommets, une pour les pistes, une pour les remontees. */
     private void afficher_infos() {
         String tab = "\t\t\t\t\t\t";
 
-        // page 1 : la station et les sommets
+        // page 1 : station + sommets
         Console.effacer();
         for (int i = 0; i < 6; i++) {
             System.out.println();
@@ -54,7 +61,7 @@ public class MenuAdministrateur {
         System.out.println(tab + "Appuyez sur une touche pour voir les pistes...");
         Clavier.lire();
 
-        // page 2 : les pistes
+        // page 2 : pistes
         Console.effacer();
         for (int i = 0; i < 6; i++) {
             System.out.println();
@@ -68,7 +75,7 @@ public class MenuAdministrateur {
         System.out.println(tab + "Appuyez sur une touche pour voir les remontees...");
         Clavier.lire();
 
-        // page 3 : les remontees
+        // page 3 : remontees
         Console.effacer();
         for (int i = 0; i < 6; i++) {
             System.out.println();
@@ -83,8 +90,7 @@ public class MenuAdministrateur {
         Clavier.lire();
     }
 
-    //affichage pour l'ouverture et fermeture des pistes
-
+    /** Liste des pistes, on en choisit une pour l'ouvrir ou la fermer. */
     public void gerer_piste() {
         List<Piste> pistes = domaine.getPistes();
         int nb = pistes.size();
@@ -105,13 +111,13 @@ public class MenuAdministrateur {
                 sel = sel + 1;
             }
             if (touche == Clavier.Touche.ENTREE) {
-                if (sel == nb) {                       // ligne a changer pour vour le changement
+                if (sel == nb) {                       // ligne "Quitter"
                     continuer = false;
                 } else {
                     Piste p = pistes.get(sel);
-                    List<Troncon> avant = Accessibilite.inutilisables(domaine);   // avant le changement
+                    List<Troncon> avant = Accessibilite.inutilisables(domaine);   // ce qui etait inutile avant
                     p.change_ouvert();
-                    List<Troncon> apres = Accessibilite.inutilisables(domaine);   // après le changement
+                    List<Troncon> apres = Accessibilite.inutilisables(domaine);   // et apres
                     message = message_changement("Piste", p, avant, apres);
                 }
             }
@@ -133,7 +139,7 @@ public class MenuAdministrateur {
         System.out.println(tab + "=== OUVERTURE / FERMETURE DES PISTES ===");
         System.out.println();
 
-        // on calcule UNE seule fois la liste des troncons ouverts mais inutilisables
+        // on calcule la liste qu'une fois, pas pour chaque ligne
         List<Troncon> inutilisables = Accessibilite.inutilisables(domaine);
 
         for (int i = 0; i < pistes.size(); i++) {
@@ -161,8 +167,8 @@ public class MenuAdministrateur {
         System.out.println();
         System.out.println(tab + message);
     }
-//###################################################################################
-public void gerer_remonte() {
+/** Liste des remontees, on en choisit une pour l'ouvrir ou la fermer. */
+    public void gerer_remonte() {
     List<Remonte> remontes = domaine.getRemontees();
     int nb = remontes.size();
     int sel = 0;
@@ -202,12 +208,12 @@ public void gerer_remonte() {
     private String message_changement(String type, Troncon t, List<Troncon> avant, List<Troncon> apres) {
         if (t.is_ouvert()) {
 
-            // il est ouvert mais on ne peut pas l'utiliser pour l'instant
+            // ouvert mais on peut pas s'en servir
             if (apres.contains(t)) {
                 return Console.info(type + " " + t.getNom() + " ouverte mais inutilisable (pas de chemin complet)");
             }
 
-            // ceux qui été inutilisable avant et qui ne le sont plus
+            // ceux qui etaient inutiles avant et qui remarchent
             String retablis = "";
             int nb = 0;
             for (Troncon autre : avant) {
@@ -302,17 +308,18 @@ public void gerer_remonte() {
             "#        ''        #",
             "####################"};
 
-    private int selection = 0;   // ligne surlignée
+    private int selection = 0;   // ligne en surbrillance
 
+    /** Boucle du menu admin : infos, ouverture/fermeture, sauvegarde, quitter. */
     public void lancer() {
         String message = Console.succes("Acces autorise");
         boolean continuer = true;
         while (continuer) {
             afficher(message.isEmpty() ? aide() : message);
             message = "";
-            if (!Ecran.estUnTerminal()) Console.invite("Choix admin");   // IntelliJ : on tape puis Entree
+            if (!Ecran.estUnTerminal()) Console.invite("Choix admin");   // dans IntelliJ on tape puis Entree
 
-            int choix = -1;              // l'option validée, -1 = aucune
+            int choix = -1;              // -1 = rien choisi pour l'instant
             switch (Clavier.lire()) {
                 case HAUT:
                     selection = (selection + OPTIONS.length - 1) % OPTIONS.length;
@@ -324,10 +331,10 @@ public void gerer_remonte() {
                     choix = selection;
                     break;
                 case FIN:
-                    choix = OPTIONS.length - 1;          // Quitter
+                    choix = OPTIONS.length - 1;
                     break;
                 default:
-                    // raccourci : la touche affichée devant l'option (1, 2, 3, 0)
+                    // on peut aussi taper directement le numero
                     for (int i = 0; i < OPTIONS.length; i++) {
                         if (OPTIONS[i][0].charAt(0) == Clavier.caractere) {
                             selection = i;
@@ -360,7 +367,7 @@ public void gerer_remonte() {
         }
     }
 
-    /** Rappel des touches, affiché quand il n'y a pas d'autre message. */
+    /** @return le rappel des touches, affiche quand y a pas d'autre message */
     private String aide() {
         return Console.c(Console.BLANC, Ecran.estUnTerminal()
                 ? "Fleches haut / bas pour choisir, Entree pour valider"
@@ -373,13 +380,12 @@ public void gerer_remonte() {
         int hauteur = TitreBloc.HAUTEUR + 3 + CADENAS.length;
         Toile t = new Toile(Console.LARGEUR, hauteur);
 
-        // le titre et le sous-titre
         String titre = "ADMIN";
         TitreBloc.dessiner(t, (Console.LARGEUR - TitreBloc.largeur(titre)) / 2, 0, titre, TitreBloc.JAUNE);
         String sousTitre = "!!  Zone reservee aux gestionnaires du domaine  !!";
         t.ecrire((Console.LARGEUR - sousTitre.length()) / 2, TitreBloc.HAUTEUR + 1, Console.ROUGE, sousTitre);
 
-        // le cadenas à gauche et le menu à droite, côte à côte
+        // cadenas a gauche, menu a droite
         int largTotale = CADENAS[0].length() + 4 + largCadre;
         int x = (Console.LARGEUR - largTotale) / 2;
         int y = TitreBloc.HAUTEUR + 3;

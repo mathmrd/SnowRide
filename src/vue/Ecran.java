@@ -9,27 +9,23 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Détection automatique de la taille de l'écran (en caractères).
- *
- * Dans l'ordre :
- *   1. valeurs forcées dans Main (LARGEUR_ECRAN / HAUTEUR_ECRAN différentes de 0) ;
- *   2. un vrai terminal (Terminal du Mac, Linux) : taille exacte via "stty size" ;
- *      sous Windows : taille exacte donnée par PowerShell (voir Console, partie Windows) ;
- *   3. variables d'environnement COLUMNS / LINES ;
- *   4. console d'IntelliJ : estimation à partir de la taille de l'écran et de la
- *      police de la console (lue dans les réglages d'IntelliJ), en supposant que la
- *      fenêtre Run est agrandie au maximum (Cmd+Shift+' sur Mac, Ctrl+Shift+' sur Windows) ;
- *   5. sinon 120 x 30.
+ * Trouve la taille de l'ecran en caracteres. On essaie dans cet ordre :
+ * 1. les valeurs mises dans Main (si c'est pas 0)
+ * 2. un vrai terminal avec "stty size" (ou PowerShell sous Windows)
+ * 3. les variables COLUMNS / LINES
+ * 4. dans IntelliJ on estime avec la taille de l'ecran et la police de la console
+ *    (en supposant que la fenetre Run est agrandie au max)
+ * 5. sinon 120 x 30
  */
 public class Ecran {
 
-    // place prise par IntelliJ autour de la console (barres d'outils, marges...), en pixels
+    // place que prend IntelliJ autour de la console (barres, marges), en pixels
     private static final int MARGE_LARGEUR_PX = 120;
     private static final int MARGE_HAUTEUR_PX = 170;
 
-    private static int[] estimationIntelliJ;   // calculée une seule fois
+    private static int[] estimationIntelliJ;   // on la calcule qu'une fois
 
-    /** Renvoie {largeur, hauteur} de l'écran en caractères. */
+    /** @return {largeur, hauteur} de l'ecran en caracteres */
     public static int[] taille() {
         if (Main.LARGEUR_ECRAN > 0 && Main.HAUTEUR_ECRAN > 0) {
             return new int[]{Main.LARGEUR_ECRAN, Main.HAUTEUR_ECRAN};
@@ -41,7 +37,7 @@ public class Ecran {
         return t;
     }
 
-    /** true si le programme tourne dans un vrai terminal (qui sait s'effacer). */
+    /** @return true si on est dans un vrai terminal (qui sait s'effacer) */
     public static boolean estUnTerminal() {
         if (terminal == null) {
             terminal = Console.estWindows() ? Console.windowsActif() : tailleTerminal() != null;
@@ -49,11 +45,10 @@ public class Ecran {
         return terminal;
     }
 
-    private static Boolean terminal;   // calculé une seule fois
+    private static Boolean terminal;   // on le calcule qu'une fois
 
-    // ------------------------------------------------------------------
 
-    /** Vrai terminal : la commande "stty size" donne "lignes colonnes". */
+    /** @return la taille donnee par "stty size" (qui renvoie "lignes colonnes"), ou null */
     private static int[] tailleTerminal() {
         try {
             Process p = new ProcessBuilder("sh", "-c", "stty size < /dev/tty")
@@ -67,7 +62,7 @@ public class Ecran {
                 if (lignes > 0 && colonnes > 0) return new int[]{colonnes, lignes};
             }
         } catch (Exception e) {
-            // pas de terminal (IntelliJ, Windows...)
+            // pas de terminal (IntelliJ, Windows)
         }
         return null;
     }
@@ -78,21 +73,21 @@ public class Ecran {
             int l = Integer.parseInt(System.getenv("LINES"));
             if (c > 0 && l > 0) return new int[]{c, l};
         } catch (Exception e) {
-            // variables absentes
+            // les variables existent pas
         }
         return null;
     }
 
-    /** Estimation pour la console d'IntelliJ. */
+    /** @return la taille estimee pour la console d'IntelliJ */
     private static int[] tailleIntelliJ() {
         if (estimationIntelliJ != null) return estimationIntelliJ;
         try {
-            System.setProperty("apple.awt.UIElement", "true");   // pas d'icône Java dans le Dock
+            System.setProperty("apple.awt.UIElement", "true");   // pour pas avoir l'icone Java dans le Dock
             if (GraphicsEnvironment.isHeadless()) return null;
             Rectangle zone = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
 
             double[] police = policeConsole();          // {taille, interligne}
-            double largeurCar = police[0] * 0.6;        // JetBrains Mono : 0,6 em par caractère
+            double largeurCar = police[0] * 0.6;        // avec JetBrains Mono un caractere fait 0,6 fois la taille
             double hauteurLigne = police[0] * 1.32 * police[1];
 
             int colonnes = (int) ((zone.width - MARGE_LARGEUR_PX) / largeurCar);
@@ -104,12 +99,12 @@ public class Ecran {
         }
     }
 
-    /** Taille et interligne de la police de la console d'IntelliJ (13 et 1,2 par défaut). */
+    /** @return {taille, interligne} de la police de la console d'IntelliJ (13 et 1,2 par defaut) */
     private static double[] policeConsole() {
         double taille = 13, interligne = 1.2;
         File options = dossierOptionsIntelliJ();
         if (options != null) {
-            // la police de la console, sinon celle de l'éditeur
+            // police de la console, sinon celle de l'editeur
             for (String nom : new String[]{"editor-font.xml", "console-font.xml"}) {
                 try {
                     String xml = Files.readString(new File(options, nom).toPath());
@@ -119,7 +114,7 @@ public class Ecran {
                     if (t != null) taille = t;
                     if (i != null) interligne = i;
                 } catch (Exception e) {
-                    // fichier absent : on garde les valeurs par défaut
+                    // pas de fichier, on garde les valeurs par defaut
                 }
             }
         }
@@ -131,7 +126,7 @@ public class Ecran {
         return m.find() ? Double.parseDouble(m.group(1)) : null;
     }
 
-    /** Dossier des réglages de la version d'IntelliJ la plus récente (Mac, Windows ou Linux). */
+    /** @return le dossier des reglages du IntelliJ le plus recent (Mac, Windows ou Linux) */
     private static File dossierOptionsIntelliJ() {
         String maison = System.getProperty("user.home");
         String appdata = System.getenv("APPDATA");

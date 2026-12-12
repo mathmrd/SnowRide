@@ -7,21 +7,17 @@ import java.io.IOException;
 import java.util.*;
 
 /**
- * Menu principal : celui des usagers de la station (borne interactive).
- *
- * Sélecteur : flèches haut / bas (ou z / s dans IntelliJ) puis Entrée.
- *   - Utilisateur
- *   - Administrateur (mot de passe 1234, aussi accessible avec "A")
- *   - Quitter
- *
- * Tout se passe dans un seul écran qui est redessiné à chaque fois ;
- * les messages s'affichent sur la ligne juste au-dessus de la saisie.
+ * Menu principal, c'est ce qu'on voit sur la borne de la station.
+ * On choisit avec les fleches (ou z / s dans IntelliJ) puis Entree :
+ * Utilisateur, Administrateur (mot de passe 1234) ou Quitter.
+ * L'ecran est redessine a chaque fois, les messages s'affichent juste au-dessus de la saisie.
  */
 public class MenuUtilisateur {
 
 
     Domaine domaine;
 
+    /** @param domaine le domaine charge au demarrage */
     public MenuUtilisateur(Domaine domaine) {
         this.domaine = domaine;
     }
@@ -39,18 +35,19 @@ public class MenuUtilisateur {
 
     private static final int UTILISATEUR = 0, ADMIN = 1, QUITTER = 2;
 
-    private int selection = 0;   // ligne surlignée
+    private int selection = 0;   // ligne en surbrillance
 
+    /** Menu principal : Utilisateur, Administrateur (mot de passe) ou Quitter. */
     public void lancer() {
         String message = "";
         boolean continuer = true;
         while (continuer) {
             afficher(message.isEmpty() ? aide() : message);
             message = "";
-            if (!Ecran.estUnTerminal()) Console.invite("Votre choix");   // IntelliJ : on tape puis Entree
+            if (!Ecran.estUnTerminal()) Console.invite("Votre choix");   // dans IntelliJ on tape puis Entree
 
             Clavier.Touche touche = Clavier.lire();
-            int choix = -1;                  // l'option validée, -1 = aucune
+            int choix = -1;                  // -1 = rien choisi pour l'instant
             switch (touche) {
                 case HAUT:
                     if (selection == 0) {
@@ -74,10 +71,10 @@ public class MenuUtilisateur {
                     break;
                 default:
                     char c = Clavier.caractere;
-                    if (c >= '1' && c <= '0' + OPTIONS.length) {      // raccourci : 1, 2, 3
+                    if (c >= '1' && c <= '0' + OPTIONS.length) {      // on peut taper le numero direct
                         selection = c - '1';
                         choix = selection;
-                    } else if (c == 'A') {                           // passage secret : admin
+                    } else if (c == 'A') {                           // "A" = raccourci vers l'admin
                         choix = ADMIN;
                     } else {
                         message = Console.erreur("Touche inconnue");
@@ -103,7 +100,7 @@ public class MenuUtilisateur {
                 continuer = false;
             }
         }
-        Console.effacer();   // on quitte en laissant un écran propre
+        Console.effacer();   // on laisse un ecran propre en partant
     }
 
     private String aide() {
@@ -112,7 +109,11 @@ public class MenuUtilisateur {
                 : "z = monter, s = descendre, Entree = valider (ou tapez 1, 2, 3)");
     }
 
-    /** Redessine l'écran en demandant le mot de passe ; renvoie ce qui a été tapé. */
+    /**
+     * Redessine l'ecran et demande le mot de passe.
+     * @param quoi ce qu'on demande (ex "Mot de passe")
+     * @return ce que l'usager a tape
+     */
     private String demanderMotDePasse(String quoi) {
         afficher(Console.info(quoi + " : entrez le mot de passe"));
         return Console.lireMotDePasse("Mot de passe");

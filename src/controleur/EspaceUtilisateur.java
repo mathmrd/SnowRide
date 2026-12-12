@@ -3,16 +3,14 @@ package controleur;
 import modele.*;
 import vue.*;
 /**
- * Espace des skieurs (accessible depuis le menu principal, option "Utilisateur").
- * "Retour" ramène au menu principal.
- *
- * Pour l'instant seule l'interface existe : les choix "Recherche itineraire"
- * et "Parcours decouverte" affichent juste un message "a venir".
+ * Espace du skieur (option "Utilisateur" du menu principal).
+ * Il peut chercher un itineraire ou faire un parcours decouverte.
  */
 public class EspaceUtilisateur {
 
     private final Domaine domaine;
 
+    /** @param domaine le domaine ou le skieur fait ses recherches */
     public EspaceUtilisateur(Domaine domaine) {
         this.domaine = domaine;
     }
@@ -42,17 +40,18 @@ public class EspaceUtilisateur {
             " `.-.|._|_.-:|__|_|-.-' `-'.__    o",
             "          o   '--`-`    o        -  SSt"};
 
-    private int selection = 0;   // ligne surlignée
+    private int selection = 0;   // ligne en surbrillance
 
+    /** Affiche le menu du skieur et attend son choix jusqu'a ce qu'il fasse Retour. */
     public void lancer() {
         String message = "";
         boolean continuer = true;
         while (continuer) {
             afficher(message.isEmpty() ? aide() : message);
             message = "";
-            if (!Ecran.estUnTerminal()) Console.invite("Choix");   // IntelliJ : on tape puis Entree
+            if (!Ecran.estUnTerminal()) Console.invite("Choix");   // dans IntelliJ on tape puis Entree
 
-            int choix = -1;              // l'option validée, -1 = aucune
+            int choix = -1;              // -1 = rien choisi pour l'instant
             switch (Clavier.lire()) {
                 case HAUT:
                     if (selection == 0) {
@@ -72,10 +71,10 @@ public class EspaceUtilisateur {
                     choix = selection;
                     break;
                 case FIN:
-                    choix = OPTIONS.length - 1;          // pour le retour
+                    choix = OPTIONS.length - 1;          
                     break;
                 default:
-                    // raccourci : la touche affichée devant l'option (1, 2, 0)
+                    // on peut aussi taper directement le numero
                     for (int i = 0; i < OPTIONS.length; i++) {
                         if (OPTIONS[i][0].charAt(0) == Clavier.caractere) {
                             selection = i;
@@ -86,11 +85,11 @@ public class EspaceUtilisateur {
             }
 
             if (choix == OPTIONS.length - 1) {
-                continuer = false;                       // Retour
+                continuer = false;
             } else if (choix == 0) {
-                new RechercheItineraire(domaine).lancer();     // Recherche itineraire
+                new RechercheItineraire(domaine).lancer();
             } else if (choix == 1) {
-                new RechercheItineraire(domaine).lancerDecouverte();     // Parcours decouverte
+                new RechercheItineraire(domaine).lancerDecouverte();
             } else if (choix >= 0) {
                 message = Console.info(OPTIONS[choix][1] + " : a venir...");
             }
@@ -110,13 +109,12 @@ public class EspaceUtilisateur {
         int hauteur = TitreBloc.HAUTEUR + 3 + Math.max(DECOR.length, hautCadre);
         Toile t = new Toile(Console.LARGEUR, hauteur);
 
-        // le titre et le sous-titre
         String titre = "SKIEUR";
         TitreBloc.dessiner(t, (Console.LARGEUR - TitreBloc.largeur(titre)) / 2, 0, titre, TitreBloc.CYAN);
         String sousTitre = "~~  Bienvenue sur " + Main.NOM_STATION + " : bonne glisse !  ~~";
         t.ecrire((Console.LARGEUR - sousTitre.length()) / 2, TitreBloc.HAUTEUR + 1, Console.CYAN, sousTitre);
 
-        // le décor à gauche et le menu à droite, côte à côte
+        // decor a gauche, menu a droite
         int largDecor = 0;
         for (String l : DECOR) largDecor = Math.max(largDecor, l.length());
         int largTotale = largDecor + 4 + largCadre;

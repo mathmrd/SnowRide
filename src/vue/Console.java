@@ -9,20 +9,17 @@ import java.util.Base64;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * Outils d'affichage pour la console, sur Mac, Linux et Windows :
- *   1. couleurs et texte ;
- *   2. écran unique qui s'efface ;
- *   3. cadres de menu ;
- *   4. lecture du clavier ;
- *   5. partie spéciale Windows (taille de la fenêtre et touches).
+ * Tout ce qui sert a afficher dans la console (Mac, Linux et Windows) :
+ * les couleurs, effacer l'ecran, dessiner les cadres des menus, lire le clavier,
+ * et une partie speciale pour Windows.
  */
 public class Console {
 
-    /** Taille de l'écran en caractères (mise à jour par dimensions()). */
+    /** Taille de l'ecran en caracteres (mise a jour par dimensions()). */
     public static int LARGEUR = 100;
     public static int HAUTEUR = 30;
 
-    /** Mettre à false si la console n'affiche pas les couleurs (codes bizarres à l'écran). */
+    /** Mettre false si la console affiche des codes bizarres a la place des couleurs. */
     public static boolean COULEURS = true;
 
     public static final String RESET  = "\u001B[0m";
@@ -33,38 +30,46 @@ public class Console {
     public static final String BLEU   = "\u001B[34m";
     public static final String CYAN   = "\u001B[36m";
     public static final String BLANC  = "\u001B[37m";
-    /** Texte noir sur fond cyan : la ligne sélectionnée d'un menu. */
+    /** Noir sur fond cyan, pour la ligne choisie dans un menu. */
     public static final String SURLIGNE = "\u001B[1;30;46m";
 
-    // ------------------------------------------------------------------
-    //  Couleurs et texte
-    // ------------------------------------------------------------------
+    // ===== couleurs et texte =====
 
+    /**
+     * Met un texte en couleur.
+     * @param couleur code couleur (ex Console.ROUGE)
+     * @param texte le texte
+     * @return le texte avec les codes de couleur
+     */
     public static String c(String couleur, String texte) {
         return COULEURS ? couleur + texte + RESET : texte;
     }
 
-    /** Longueur visible d'un texte (sans compter les codes de couleur). */
+    /**
+     * @param texte un texte qui peut avoir des couleurs
+     * @return sa longueur a l'ecran, sans compter les codes de couleur
+     */
     public static int longueur(String texte) {
         return texte.replaceAll("\u001B\\[[0-9;]*m", "").length();
     }
 
-    /** Centre un texte sur la largeur de l'écran. */
+    /**
+     * @param texte le texte a centrer
+     * @return le texte avec des espaces devant pour qu'il soit au milieu de l'ecran
+     */
     public static String centrer(String texte) {
         int marge = Math.max(0, (LARGEUR - longueur(texte)) / 2);
         return " ".repeat(marge) + texte;
     }
 
-    // messages affichés en bas de l'écran
+    // les 3 sortes de messages affiches en bas de l'ecran
     public static String info(String texte)   { return c(CYAN, ">> " + texte + " <<"); }
     public static String succes(String texte) { return c(GRAS + VERT, "[OK] " + texte); }
     public static String erreur(String texte) { return c(GRAS + ROUGE, "[X] " + texte); }
 
-    // ------------------------------------------------------------------
-    //  Écran unique qui s'efface
-    // ------------------------------------------------------------------
+    // ===== effacer et afficher l'ecran =====
 
-    /** Relit la taille de l'écran (à appeler avant de construire un dessin). */
+    /** Relit la taille de l'ecran (a faire avant de dessiner). */
     public static void dimensions() {
         int[] t = Ecran.taille();
         LARGEUR = Math.max(100, t[0]);
@@ -72,9 +77,8 @@ public class Console {
     }
 
     /**
-     * Efface l'écran. Dans un vrai terminal on utilise le code d'effacement ;
-     * la console d'IntelliJ ne le comprend pas, alors on pousse l'ancien
-     * affichage vers le haut avec des lignes vides.
+     * Efface l'ecran. Dans un terminal on envoie le code pour effacer,
+     * mais IntelliJ le comprend pas donc on met plein de lignes vides.
      */
     public static void effacer() {
         if (Ecran.estUnTerminal()) {
@@ -86,9 +90,10 @@ public class Console {
     }
 
     /**
-     * Affiche un écran complet : le dessin centré en hauteur, puis une ligne de
-     * message. L'ensemble remplit exactement la fenêtre ; la dernière ligne
-     * reste libre pour la saisie (voir lire).
+     * Affiche tout un ecran : le dessin centre en hauteur puis la ligne de message.
+     * La derniere ligne reste libre pour taper.
+     * @param dessin la toile a afficher
+     * @param message le message en bas (peut etre vide)
      */
     public static void ecran(Toile dessin, String message) {
         effacer();
@@ -102,14 +107,21 @@ public class Console {
     }
 
     /**
-     * Dessine un cadre de menu sur la toile : un titre puis les options
-     * ({touche, libellé}). Renvoie la hauteur du cadre.
+     * Dessine le cadre d'un menu sur la toile : un titre puis les options.
+     * @param t la toile
+     * @param x colonne du coin en haut a gauche
+     * @param y ligne du coin en haut a gauche
+     * @param largeur largeur du cadre
+     * @param couleur couleur du cadre
+     * @param titre titre du menu
+     * @param options les options, chacune {touche, texte}
+     * @return la hauteur du cadre
      */
     public static int cadre(Toile t, int x, int y, int largeur, String couleur, String titre, String[][] options) {
         return cadre(t, x, y, largeur, couleur, titre, options, -1);
     }
 
-    /** Pareil, avec la ligne numéro "selection" surlignée (-1 = aucune). */
+    /** Pareil mais avec la ligne "selection" en surbrillance (-1 = aucune). */
     public static int cadre(Toile t, int x, int y, int largeur, String couleur, String titre,
                             String[][] options, int selection) {
         String bord = "#".repeat(largeur);
@@ -138,41 +150,47 @@ public class Console {
         return l - y;
     }
 
-    /** Hauteur d'un cadre pour un nombre d'options donné. */
+    /**
+     * @param nbOptions nombre d'options du menu
+     * @return la hauteur du cadre
+     */
     public static int hauteurCadre(int nbOptions) {
         return 6 + nbOptions;
     }
 
-    // ------------------------------------------------------------------
-    //  Lecture clavier
-    // ------------------------------------------------------------------
+    // ===== lecture du clavier =====
 
-    /** Demande une saisie sur la dernière ligne de l'écran et renvoie le texte tapé. */
+    /**
+     * Demande a l'utilisateur de taper quelque chose sur la derniere ligne.
+     * @param invite le texte affiche avant (ex "Choix")
+     * @return ce qu'il a tape
+     */
     public static String lire(String invite) {
-        Clavier.modeBrut(false);   // on veut voir ce qu'on tape
+        Clavier.modeBrut(false);   // la on veut voir ce qu'on tape
         invite(invite);
         String ligne = lireLigne();
-        return ligne == null ? "0" : ligne;   // fin de l'entrée : on quitte proprement
+        return ligne == null ? "0" : ligne;   // plus rien a lire, on fait comme si on quittait
     }
 
     /**
-     * Saisie cachée : dans un vrai terminal, les caractères tapés ne s'affichent
-     * pas (une étoile à la place). La console d'IntelliJ ne permet pas de cacher
-     * la saisie : on y lit une ligne normale.
+     * Saisie cachee pour le mot de passe : on affiche des etoiles a la place.
+     * Dans IntelliJ on peut pas cacher donc on lit une ligne normale.
+     * @param invite le texte affiche avant
+     * @return le mot de passe tape
      */
     public static String lireMotDePasse(String invite) {
         if (!Ecran.estUnTerminal()) return lire(invite);
         invite(invite);
         StringBuilder mdp = new StringBuilder();
         while (true) {
-            Clavier.Touche t = Clavier.lire();         // touche par touche, sans écho
+            Clavier.Touche t = Clavier.lire();         // touche par touche, sans l'afficher
             if (t == Clavier.Touche.ENTREE || t == Clavier.Touche.FIN) break;
             if (t == Clavier.Touche.RETOUR) {
                 if (mdp.length() > 0) {
                     mdp.setLength(mdp.length() - 1);
                     System.out.print("\b \b");
                 }
-            } else if (Clavier.caractere >= ' ') {     // une lettre ou un chiffre (pas une flèche)
+            } else if (Clavier.caractere >= ' ') {     // une vraie lettre, pas une fleche
                 mdp.append(Clavier.caractere);
                 System.out.print('*');
             }
@@ -182,16 +200,19 @@ public class Console {
         return mdp.toString();
     }
 
-    /** Affiche l'invite de saisie sur la dernière ligne, sans rien lire. */
+    /**
+     * Affiche juste le texte de saisie en bas, sans rien lire.
+     * @param invite le texte a afficher
+     */
     public static void invite(String invite) {
         System.out.print(" ".repeat(Math.max(0, LARGEUR / 2 - 15)) + c(GRAS + BLANC, invite + " > "));
         System.out.flush();
     }
 
     /**
-     * Lit une ligne tapée au clavier (null à la fin de l'entrée).
-     * On lit octet par octet, sans tampon, pour pouvoir mélanger avec la
-     * lecture touche par touche de la classe Clavier.
+     * Lit une ligne au clavier. On lit octet par octet sans tampon
+     * pour pas se melanger avec la lecture touche par touche de Clavier.
+     * @return la ligne, ou null s'il y a plus rien a lire
      */
     public static String lireLigne() {
         ByteArrayOutputStream octets = new ByteArrayOutputStream();
@@ -207,28 +228,23 @@ public class Console {
         return octets.toString(StandardCharsets.UTF_8).trim();
     }
 
-    // ------------------------------------------------------------------
-    //  5. Partie spéciale Windows
-    // ------------------------------------------------------------------
-    //
-    //  Sous Windows, Java ne sait pas lire une touche seule ni connaître
-    //  la taille de la fenêtre. On lance donc un petit script PowerShell
-    //  qui tourne en arrière-plan dans la même fenêtre et nous envoie
-    //  une ligne de texte à chaque événement :
-    //      "TAILLE 120 30"   la fenêtre fait 120 colonnes et 30 lignes
-    //      "HAUT" / "BAS"    une flèche
-    //      "ENTREE" / "RETOUR"
-    //      "CAR 65"          un caractère (65 = 'A')
+    // ===== partie Windows =====
+    // Sous Windows, Java sait pas lire une touche toute seule ni la taille de la fenetre.
+    // Donc on lance un petit script PowerShell en fond qui nous envoie une ligne a chaque fois :
+    //   "TAILLE 120 30" -> la fenetre fait 120 x 30
+    //   "HAUT" / "BAS"  -> une fleche
+    //   "ENTREE" / "RETOUR"
+    //   "CAR 65"        -> un caractere (65 = 'A')
 
     private static final String SCRIPT_POWERSHELL = String.join("\n",
             "$ErrorActionPreference = 'Stop'",
             "try {",
             "  $avant = ''",
             "  while ($true) {",
-            "    $s = $Host.UI.RawUI.WindowSize",                      // taille de la fenêtre
+            "    $s = $Host.UI.RawUI.WindowSize",                      // taille de la fenetre
             "    $taille = \"TAILLE $($s.Width) $($s.Height)\"",
             "    if ($taille -ne $avant) { [Console]::Out.WriteLine($taille); $avant = $taille }",
-            "    while ([Console]::KeyAvailable) {",                    // une touche a été tapée
+            "    while ([Console]::KeyAvailable) {",                    // une touche a ete tapee
             "      $k = [Console]::ReadKey($true)",
             "      if     ($k.Key -eq 'UpArrow')   { [Console]::Out.WriteLine('HAUT') }",
             "      elseif ($k.Key -eq 'DownArrow') { [Console]::Out.WriteLine('BAS') }",
@@ -240,17 +256,17 @@ public class Console {
             "  }",
             "} catch { [Console]::Out.WriteLine('ERREUR') }");
 
-    private static boolean windowsDemarre = false;          // on n'essaie qu'une fois
-    private static volatile boolean windowsActif = false;   // le script répond
+    private static boolean windowsDemarre = false;          // on essaie qu'une seule fois
+    private static volatile boolean windowsActif = false;   // true si le script repond
     private static volatile int[] tailleWindows;            // {largeur, hauteur}
     private static final LinkedBlockingQueue<String> touchesWindows = new LinkedBlockingQueue<>();
 
-    /** true si le programme tourne sous Windows. */
+    /** @return true si on est sous Windows */
     public static boolean estWindows() {
         return System.getProperty("os.name").toLowerCase().startsWith("windows");
     }
 
-    /** true si le script PowerShell fonctionne (il est lancé au premier appel). */
+    /** @return true si le script PowerShell marche (on le lance au premier appel) */
     public static synchronized boolean windowsActif() {
         if (!windowsDemarre) {
             windowsDemarre = true;
@@ -259,12 +275,12 @@ public class Console {
         return windowsActif;
     }
 
-    /** Taille de la fenêtre Windows {largeur, hauteur}, ou null si inconnue. */
+    /** @return la taille de la fenetre {largeur, hauteur}, ou null si on sait pas */
     public static int[] tailleWindows() {
         return windowsActif() ? tailleWindows : null;
     }
 
-    /** Attend la prochaine touche envoyée par PowerShell (null si le script s'arrête). */
+    /** @return la prochaine touche envoyee par PowerShell (null si le script s'arrete) */
     public static String toucheWindows() {
         try {
             return touchesWindows.take();
@@ -274,20 +290,20 @@ public class Console {
     }
 
     private static void demarrerPowerShell() {
-        // Dans IntelliJ il n'y a pas de vraie fenêtre de console :
-        // PowerShell ouvrirait une nouvelle fenêtre noire, donc on ne le lance pas.
+        // dans IntelliJ y a pas de vraie console, PowerShell ouvrirait une fenetre noire en plus
+        // donc on le lance pas
         if (!estWindows() || !vraieConsole()) return;
         try {
-            // le script est passé encodé en Base64 (ce que demande PowerShell)
+            // PowerShell veut le script encode en Base64
             String code = Base64.getEncoder().encodeToString(SCRIPT_POWERSHELL.getBytes(StandardCharsets.UTF_16LE));
             Process ps = new ProcessBuilder("powershell", "-NoProfile", "-EncodedCommand", code)
-                    .redirectInput(ProcessBuilder.Redirect.INHERIT)    // il lit notre clavier
+                    .redirectInput(ProcessBuilder.Redirect.INHERIT)    // il lit le meme clavier que nous
                     .redirectError(ProcessBuilder.Redirect.DISCARD)
                     .start();
-            Runtime.getRuntime().addShutdownHook(new Thread(ps::destroy));   // arrêté avec le jeu
+            Runtime.getRuntime().addShutdownHook(new Thread(ps::destroy));   // on l'arrete quand le programme se ferme
 
             BufferedReader sortie = new BufferedReader(new InputStreamReader(ps.getInputStream()));
-            String premiere = sortie.readLine();                    // doit être "TAILLE ..."
+            String premiere = sortie.readLine();                    // la premiere ligne doit etre "TAILLE ..."
             if (premiere == null || !premiere.startsWith("TAILLE")) {
                 ps.destroy();
                 return;
@@ -295,7 +311,7 @@ public class Console {
             lireTailleWindows(premiere);
             windowsActif = true;
 
-            // un fil d'exécution à part lit les lignes du script pendant tout le jeu
+            // un thread a part lit ce que le script envoie
             Thread lecteur = new Thread(() -> {
                 try {
                     String ligne;
@@ -304,32 +320,35 @@ public class Console {
                         else touchesWindows.add(ligne);
                     }
                 } catch (IOException e) {
-                    // le script s'est arrêté
+                    // le script s'est arrete
                 }
                 windowsActif = false;
                 touchesWindows.add("FIN");
             });
-            lecteur.setDaemon(true);      // ne bloque pas la fermeture du programme
+            lecteur.setDaemon(true);      // pour pas empecher le programme de se fermer
             lecteur.start();
         } catch (IOException e) {
-            windowsActif = false;         // PowerShell introuvable
+            windowsActif = false;         // PowerShell marche pas
         }
     }
 
-    /** "TAILLE 120 30" -> tailleWindows = {120, 30} */
+    /**
+     * Lit une ligne "TAILLE 120 30" et met {120, 30} dans tailleWindows.
+     * @param ligne la ligne envoyee par le script
+     */
     private static void lireTailleWindows(String ligne) {
         String[] morceaux = ligne.split(" ");
         tailleWindows = new int[]{Integer.parseInt(morceaux[1]), Integer.parseInt(morceaux[2])};
     }
 
-    /** true si le programme a une vraie fenêtre de console (et pas la console d'IntelliJ). */
+    /** @return true si on est dans une vraie console (pas celle d'IntelliJ) */
     private static boolean vraieConsole() {
         java.io.Console console = System.console();
         if (console == null) return false;
-        try {   // depuis Java 22, il faut en plus demander isTerminal()
+        try {   // a partir de Java 22 il faut aussi verifier isTerminal()
             return (Boolean) java.io.Console.class.getMethod("isTerminal").invoke(console);
         } catch (Exception e) {
-            return true;  // Java plus ancien : console != null suffit
+            return true;  // vieux Java : console != null ca suffit
         }
     }
 }
