@@ -14,6 +14,7 @@ import java.io.PrintWriter;
  */
 public class Domaine {
     private String nomStation;
+    private String fichier;   // le fichier d'ou vient le domaine, pour sauvegarder dedans
     private HashMap<Integer, Sommet> l_sommets;
     private List<Troncon> l_troncons; // contient les pistes et les remontées
 
@@ -23,12 +24,13 @@ public class Domaine {
      * puis le nb de pistes et "depart;arrivee;id;nom;couleur;longueur;ouvert",
      * puis le nb de remontees et "depart;arrivee;id;nom;type;capacite;ouvert".
      * La colonne ouvert (1 ou 0) est pas obligatoire.
-     * @param ficName chemin du fichier, ex "src/AURON.txt"
+     * @param ficName chemin du fichier, ex "src/donnees/AURON.txt"
      * @throws IOException si on arrive pas a lire le fichier
      */
     public Domaine(String ficName) throws IOException {
         l_sommets = new HashMap<>();
         l_troncons = new ArrayList<>();
+        this.fichier = ficName;
 
         File fichier = new File(ficName);
         Scanner scanner = new Scanner(fichier);
@@ -132,12 +134,13 @@ public class Domaine {
     }
 
     /**
-     * Reecrit le fichier avec l'etat actuel (pour garder les ouvertures/fermetures).
+     * Reecrit le fichier d'ou on a charge le domaine, avec l'etat actuel
+     * (pour garder les ouvertures/fermetures meme apres avoir quitte).
      * @throws IOException si l'ecriture rate
      */
     public void sauvegarde() throws IOException {
 
-        PrintWriter ecrivain = new PrintWriter(new FileWriter("src/AURON.txt"));
+        PrintWriter ecrivain = new PrintWriter(new FileWriter(fichier));
 
         // nom de la station
         ecrivain.println(nomStation);

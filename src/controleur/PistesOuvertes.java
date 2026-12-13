@@ -33,6 +33,7 @@ public class PistesOuvertes {
 
     // ===== page 1 : les pistes =====
 
+    /** Page 1 : les pistes ouvertes sur 2 colonnes, de la plus facile a la plus dure. */
     private void pagePistes() {
         List<Piste> ouvertes = new ArrayList<>();
         for (Piste p : domaine.getPistes()) {
@@ -79,6 +80,7 @@ public class PistesOuvertes {
 
     // ===== page 2 : les remontees =====
 
+    /** Page 2 : les remontees ouvertes, rangees par type. */
     private void pageRemontees() {
         List<Remonte> ouvertes = new ArrayList<>();
         for (Remonte r : domaine.getRemontees()) {
@@ -120,7 +122,12 @@ public class PistesOuvertes {
 
     // ===== dessin =====
 
-    /** Le gros titre et son sous-titre, comme sur les autres ecrans. */
+    /**
+     * Le gros titre et son sous-titre, comme sur les autres ecrans.
+     * @param t la toile
+     * @param titre le gros titre
+     * @param sousTitre la phrase en dessous
+     */
     private void entete(Toile t, String titre, String sousTitre) {
         TitreBloc.dessiner(t, (Console.LARGEUR - TitreBloc.largeur(titre)) / 2, 0, titre, TitreBloc.CYAN);
         t.ecrire((Console.LARGEUR - sousTitre.length()) / 2, TitreBloc.HAUTEUR + 1, Console.CYAN, sousTitre);
@@ -129,6 +136,12 @@ public class PistesOuvertes {
     /**
      * Cadre en # comme celui des menus (Console.cadre) mais avec des lignes vides a remplir.
      * Hauteur du cadre : 6 + lignes.
+     * @param t la toile
+     * @param x colonne du coin en haut a gauche
+     * @param y ligne du coin en haut a gauche
+     * @param largeur largeur du cadre
+     * @param titre titre du cadre
+     * @param lignes nombre de lignes vides a laisser
      */
     private void cadre(Toile t, int x, int y, int largeur, String titre, int lignes) {
         String couleur = Console.CYAN;
@@ -149,7 +162,10 @@ public class PistesOuvertes {
 
     // ===== petits outils =====
 
-    /** @return la couleur d'affichage d'une piste (0 noire, 1 rouge, 2 bleue, 3 verte) */
+    /**
+     * @param couleur numero de la couleur
+     * @return la couleur d'affichage d'une piste (0 noire, 1 rouge, 2 bleue, 3 verte)
+     */
     private String couleurPiste(int couleur) {
         if (couleur == 0) return NOIR;
         if (couleur == 1) return Console.GRAS + Console.ROUGE;
@@ -157,6 +173,10 @@ public class PistesOuvertes {
         return Console.GRAS + Console.VERT;
     }
 
+    /**
+     * @param couleur numero de la couleur (0 a 3)
+     * @return la couleur en mot
+     */
     private String nomCouleur(int couleur) {
         if (couleur == 0) return "Noire";
         if (couleur == 1) return "Rouge";
@@ -164,6 +184,10 @@ public class PistesOuvertes {
         return "Verte";
     }
 
+    /**
+     * @param type numero du type (0 a 2)
+     * @return le type en mot
+     */
     private String nomType(int type) {
         if (type == 0) return "Telepherique";
         if (type == 1) return "Telesiege";

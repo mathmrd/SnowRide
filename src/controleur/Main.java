@@ -27,7 +27,7 @@ public class Main {
      * @throws IOException si le fichier du domaine est introuvable
      */
     public static void main(String[] args) throws IOException{
-        Domaine domaine = new Domaine("src/AURON.txt");
+        Domaine domaine = new Domaine("src/donnees/AURON.txt");
         new MenuUtilisateur(domaine).lancer();
     }
 }

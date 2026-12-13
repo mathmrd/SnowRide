@@ -57,6 +57,8 @@ public class Recherche {
 
     /**
      * Poids d'un troncon pour Dijkstra : le temps si parTemps, sinon la longueur (0 pour une remontee).
+     * Dijkstra marche que sur un seul critere : pour avoir le plus rapide au lieu du plus court
+     * on change juste le poids, l'algo reste le meme.
      * @param t le troncon
      * @return son poids
      */

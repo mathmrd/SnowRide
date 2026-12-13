@@ -46,6 +46,8 @@ public class RechercheSecours {
         // et elle prend aucune remontee donc on les interdit toutes
         List<Troncon> interdits = new ArrayList<Troncon>(domaine.getRemontees());
 
+        // la motoneige va toujours a la meme vitesse et prend pas de remontee,
+        // donc le plus court c'est aussi le plus rapide : un Dijkstra sur la distance suffit
         Chemin chemin = r.dijkstra(poste, accident, interdits);
         afficher(poste, accident, chemin);
     }
@@ -175,7 +177,7 @@ public class RechercheSecours {
                 numero = numero + 1;
             }
             int distance = chemin.distanceSki();
-            int secondes = distance / VITESSE_MOTONEIGE;
+            int secondes = distance / VITESSE_MOTONEIGE;   // temps = distance / vitesse
             System.out.println();
             System.out.println("   --> " + distance + " m, environ " + (secondes / 60) + " min " + (secondes % 60) + " s");
         }

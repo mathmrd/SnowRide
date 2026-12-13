@@ -223,6 +223,7 @@ public class RechercheItineraire {
                 chemin = recherche.bfs(depart, arrivee);
                 titre = "LE MOINS D'ETAPES";
             } else if (choix == 5) {
+                // les criteres donnent les troncons interdits, Dijkstra les saute
                 recherche.setParTemps(criteres.plusRapide);
                 chemin = recherche.dijkstra(depart, arrivee, criteres.interdits(domaine.getTroncons()));
                 titre = criteres.plusRapide ? "LE PLUS RAPIDE" : "LE PLUS COURT";
