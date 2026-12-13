@@ -18,6 +18,7 @@ public class EspaceUtilisateur {
     private static final String[][] OPTIONS = {
             {"1", "Recherche itineraire"},
             {"2", "Parcours decouverte"},
+            {"3", "Pistes et remontees ouvertes"},
             {"0", "Retour"}
     };
 
@@ -90,6 +91,8 @@ public class EspaceUtilisateur {
                 new RechercheItineraire(domaine).lancer();
             } else if (choix == 1) {
                 new RechercheItineraire(domaine).lancerDecouverte();
+            } else if (choix == 2) {
+                new PistesOuvertes(domaine).lancer();
             } else if (choix >= 0) {
                 message = Console.info(OPTIONS[choix][1] + " : a venir...");
             }
@@ -99,8 +102,7 @@ public class EspaceUtilisateur {
     private String aide() {
         return Console.c(Console.BLANC, Ecran.estUnTerminal()
                 ? "Fleches haut / bas pour choisir, Entree pour valider"
-                : "z = monter, s = descendre, Entree = valider (ou tapez 1, 2, 0)");
-    }
+                : "z = monter, s = descendre, Entree = valider (ou tapez 1, 2, 3, 0)");    }
 
     private void afficher(String message) {
         Console.dimensions();
